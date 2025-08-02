@@ -8,6 +8,7 @@ import Home from "@/pages/home";
 import BankOffers from "@/pages/bank-offers";
 import NearbyOffers from "@/pages/nearby-offers";
 import SavedOffers from "@/pages/saved-offers";
+import Admin from "@/pages/admin";
 
 function Router() {
   return (
@@ -16,6 +17,7 @@ function Router() {
       <Route path="/bank-offers" component={BankOffers} />
       <Route path="/nearby" component={NearbyOffers} />
       <Route path="/saved" component={SavedOffers} />
+      <Route path="/admin" component={Admin} />
       <Route component={NotFound} />
     </Switch>
   );

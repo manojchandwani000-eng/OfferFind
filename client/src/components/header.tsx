@@ -1,5 +1,6 @@
-import { Bell, User, Search, Percent } from "lucide-react";
+import { Bell, User, Search, Percent, Settings } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Link } from "wouter";
 
 interface HeaderProps {
   searchQuery?: string;
@@ -19,6 +20,9 @@ export default function Header({ searchQuery = "", onSearchChange, title }: Head
         </div>
         <div className="flex items-center space-x-4">
           <Bell className="text-lg cursor-pointer" />
+          <Link href="/admin">
+            <Settings className="text-lg cursor-pointer hover:text-white/80" />
+          </Link>
           <User className="text-lg cursor-pointer" />
         </div>
       </div>

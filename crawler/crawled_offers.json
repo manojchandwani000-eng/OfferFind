@@ -1,0 +1,110 @@
+[
+  {
+    "title": "Flipkart Pay Later",
+    "description": "Get instant credit up to ₹1,00,000 with Flipkart Pay Later",
+    "bank": "Flipkart",
+    "card_type": "Pay Later",
+    "discount": "No Cost EMI",
+    "validity": "Ongoing",
+    "merchant": "Flipkart",
+    "image": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
+    "terms": [
+      "Valid on select products",
+      "KYC required",
+      "Terms & conditions apply"
+    ],
+    "source": "flipkart",
+    "crawled_at": "2025-08-02T09:33:57.706589",
+    "category": "Shopping"
+  },
+  {
+    "title": "HDFC Bank Offers",
+    "description": "Get 10% instant discount up to ₹1,500 on HDFC Bank Cards",
+    "bank": "HDFC Bank",
+    "card_type": "Credit Card",
+    "discount": "10% OFF",
+    "validity": "Till 31st Dec 2024",
+    "merchant": "Flipkart",
+    "image": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
+    "terms": [
+      "Minimum purchase ₹3,000",
+      "Maximum discount ₹1,500",
+      "Valid once per customer"
+    ],
+    "source": "flipkart",
+    "crawled_at": "2025-08-02T09:33:57.706607",
+    "category": "Shopping"
+  },
+  {
+    "title": "Amazon Pay ICICI Credit Card",
+    "description": "5% unlimited cashback on Amazon, 1% on other spends",
+    "bank": "ICICI Bank",
+    "card_type": "Credit Card",
+    "discount": "5% Cashback",
+    "validity": "Ongoing",
+    "merchant": "Amazon",
+    "image": "https://images.unsplash.com/photo-1563013544-824ae1b704d3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
+    "terms": [
+      "5% on Amazon purchases",
+      "1% on all other spends",
+      "Annual fee waiver conditions apply"
+    ],
+    "source": "amazon",
+    "crawled_at": "2025-08-02T09:33:58.706936",
+    "category": "Shopping"
+  },
+  {
+    "title": "SBI Credit Card Offers",
+    "description": "Get 10% cashback up to ₹2,000 with SBI Credit Cards",
+    "bank": "SBI Bank",
+    "card_type": "Credit Card",
+    "discount": "10% Cashback",
+    "validity": "Till 15th Jan 2025",
+    "merchant": "Amazon",
+    "image": "https://images.unsplash.com/photo-1563013544-824ae1b704d3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
+    "terms": [
+      "Minimum order ₹5,000",
+      "Maximum cashback ₹2,000",
+      "Valid twice per month"
+    ],
+    "source": "amazon",
+    "crawled_at": "2025-08-02T09:33:58.706954",
+    "category": "Shopping"
+  },
+  {
+    "title": "HDFC Bank Swiggy Offer",
+    "description": "Get 20% off up to ₹100 on food orders with HDFC Cards",
+    "bank": "HDFC Bank",
+    "card_type": "Debit Card",
+    "discount": "20% OFF",
+    "validity": "Till 31st Dec 2024",
+    "merchant": "Swiggy",
+    "image": "https://images.unsplash.com/photo-1513104890138-7c749659a591?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
+    "terms": [
+      "Minimum order ₹199",
+      "Maximum discount ₹100",
+      "Valid 5 times per month"
+    ],
+    "source": "swiggy",
+    "crawled_at": "2025-08-02T09:33:59.707288",
+    "category": "Food"
+  },
+  {
+    "title": "Axis Bank Credit Card",
+    "description": "Get 25% off up to ₹125 on your first 3 orders",
+    "bank": "Axis Bank",
+    "card_type": "Credit Card",
+    "discount": "25% OFF",
+    "validity": "Till 28th Feb 2025",
+    "merchant": "Swiggy",
+    "image": "https://images.unsplash.com/photo-1513104890138-7c749659a591?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
+    "terms": [
+      "New users only",
+      "Maximum discount ₹125",
+      "Valid on first 3 orders"
+    ],
+    "source": "swiggy",
+    "crawled_at": "2025-08-02T09:33:59.707306",
+    "category": "Food"
+  }
+]

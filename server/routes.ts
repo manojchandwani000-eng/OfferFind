@@ -2,6 +2,11 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertBookmarkSchema } from "@shared/schema";
+import multer from "multer";
+import fs from "fs/promises";
+import path from "path";
+
+const upload = multer({ dest: "uploads/" });
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Categories
@@ -109,6 +114,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ isBookmarked });
     } catch (error) {
       res.status(500).json({ message: "Failed to check bookmark status" });
+    }
+  });
+
+  // Admin routes for crawler management
+  app.get("/api/admin/crawled-offers", async (req, res) => {
+    try {
+      const crawledOffers = await storage.getCrawledOffers();
+      res.json(crawledOffers);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch crawled offers" });
+    }
+  });
+
+  app.get("/api/admin/stats", async (req, res) => {
+    try {
+      const stats = await storage.getAdminStats();
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch admin stats" });
+    }
+  });
+
+  app.post("/api/admin/upload-crawler-data", upload.single("crawler_data"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const fileContent = await fs.readFile(req.file.path, "utf-8");
+      const crawlerData = JSON.parse(fileContent);
+      
+      await storage.saveCrawledOffers(crawlerData);
+      
+      // Clean up uploaded file
+      await fs.unlink(req.file.path);
+      
+      res.json({ message: "Crawler data uploaded successfully", count: crawlerData.length });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to upload crawler data" });
+    }
+  });
+
+  app.post("/api/admin/run-crawler", async (req, res) => {
+    try {
+      // In a real app, this would trigger the crawler script
+      // For now, we'll simulate it with demo data
+      const demoData = [
+        {
+          title: "Live Crawler: HDFC Flipkart Offer",
+          description: "Get 15% instant discount on HDFC Bank Credit Cards",
+          bank: "HDFC Bank",
+          card_type: "Credit Card",
+          discount: "15% OFF",
+          validity: "Till 31st Jan 2025",
+          merchant: "Flipkart",
+          category: "Shopping",
+          image: "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
+          terms: ["Minimum purchase ₹2,000", "Maximum discount ₹500", "Valid once per customer"],
+          source: "live-crawler",
+          crawled_at: new Date().toISOString(),
+          status: "pending" as const
+        }
+      ];
+      
+      await storage.saveCrawledOffers(demoData);
+      res.json({ message: "Crawler started successfully", count: demoData.length });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to run crawler" });
+    }
+  });
+
+  app.post("/api/admin/offers/:offerId/:action", async (req, res) => {
+    try {
+      const { offerId, action } = req.params;
+      
+      if (action !== "approve" && action !== "reject") {
+        return res.status(400).json({ message: "Invalid action" });
+      }
+      
+      await storage.updateCrawledOfferStatus(offerId, action === "approve" ? "approved" : "rejected");
+      res.json({ message: `Offer ${action}d successfully` });
+    } catch (error) {
+      res.status(500).json({ message: `Failed to ${req.params.action} offer` });
     }
   });
 

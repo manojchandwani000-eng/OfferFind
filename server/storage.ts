@@ -1,6 +1,23 @@
 import { type Category, type Bank, type Offer, type BannerOffer, type Bookmark, type InsertCategory, type InsertBank, type InsertOffer, type InsertBannerOffer, type InsertBookmark } from "@shared/schema";
 import { randomUUID } from "crypto";
 
+interface CrawledOffer {
+  id?: string;
+  title: string;
+  description: string;
+  bank: string;
+  card_type: string;
+  discount: string;
+  validity: string;
+  merchant: string;
+  category: string;
+  image: string;
+  terms: string[];
+  source: string;
+  crawled_at: string;
+  status?: 'pending' | 'approved' | 'rejected';
+}
+
 export interface IStorage {
   // Categories
   getCategories(): Promise<Category[]>;
@@ -24,6 +41,17 @@ export interface IStorage {
   addBookmark(bookmark: InsertBookmark): Promise<Bookmark>;
   removeBookmark(offerId: string, userId?: string): Promise<boolean>;
   isBookmarked(offerId: string, userId?: string): Promise<boolean>;
+  
+  // Admin/Crawler methods
+  getCrawledOffers(): Promise<CrawledOffer[]>;
+  saveCrawledOffers(offers: CrawledOffer[]): Promise<void>;
+  updateCrawledOfferStatus(offerId: string, status: 'approved' | 'rejected'): Promise<void>;
+  getAdminStats(): Promise<{
+    total_offers: number;
+    approved_offers: number;
+    pending_offers: number;
+    sources: Record<string, number>;
+  }>;
 }
 
 export class MemStorage implements IStorage {
@@ -32,6 +60,7 @@ export class MemStorage implements IStorage {
   private offers: Map<string, Offer> = new Map();
   private bannerOffers: Map<string, BannerOffer> = new Map();
   private bookmarks: Map<string, Bookmark> = new Map();
+  private crawledOffers: Map<string, CrawledOffer> = new Map();
 
   constructor() {
     this.seedData();
@@ -81,7 +110,7 @@ export class MemStorage implements IStorage {
         cardType: "Credit Card",
         discountType: "percentage",
         discountValue: "50% OFF",
-        minOrderValue: 299,
+        minOrderValue: 299 as number | null,
         maxDiscount: 200,
         validUntil: "Dec 31, 2024",
         image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
@@ -104,7 +133,7 @@ export class MemStorage implements IStorage {
         cardType: "Debit Card",
         discountType: "flat",
         discountValue: "₹2000 OFF",
-        minOrderValue: 5000,
+        minOrderValue: 5000 as number | null,
         maxDiscount: 2000,
         validUntil: "Jan 15, 2025",
         image: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
@@ -127,7 +156,7 @@ export class MemStorage implements IStorage {
         cardType: "UPI",
         discountType: "cashback",
         discountValue: "10% CB",
-        minOrderValue: 1000,
+        minOrderValue: 1000 as number | null,
         maxDiscount: 500,
         validUntil: "Dec 25, 2024",
         image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
@@ -150,7 +179,7 @@ export class MemStorage implements IStorage {
         cardType: "Credit Card",
         discountType: "cashback",
         discountValue: "20% CB",
-        minOrderValue: 100,
+        minOrderValue: 100 as number | null,
         maxDiscount: 50,
         validUntil: "Jan 31, 2025",
         image: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
@@ -180,7 +209,7 @@ export class MemStorage implements IStorage {
         gradientFrom: "purple-900/80",
         gradientTo: "pink-900/80",
         buttonText: "Explore Now",
-        offerId: null,
+        offerId: null as string | null,
       },
       {
         title: "💳 Premium Cards",
@@ -189,7 +218,7 @@ export class MemStorage implements IStorage {
         gradientFrom: "blue-900/80",
         gradientTo: "cyan-900/80",
         buttonText: "View Offers",
-        offerId: null,
+        offerId: null as string | null,
       },
     ];
 
@@ -283,6 +312,47 @@ export class MemStorage implements IStorage {
     return Array.from(this.bookmarks.values()).some(
       bookmark => bookmark.offerId === offerId && bookmark.userId === userId
     );
+  }
+
+  // Admin/Crawler methods
+  async getCrawledOffers(): Promise<CrawledOffer[]> {
+    return Array.from(this.crawledOffers.values());
+  }
+
+  async saveCrawledOffers(offers: CrawledOffer[]): Promise<void> {
+    offers.forEach((offer, index) => {
+      const id = offer.id || `crawled_${Date.now()}_${index}`;
+      this.crawledOffers.set(id, { ...offer, id, status: offer.status || 'pending' });
+    });
+  }
+
+  async updateCrawledOfferStatus(offerId: string, status: 'approved' | 'rejected'): Promise<void> {
+    const offer = this.crawledOffers.get(offerId);
+    if (offer) {
+      offer.status = status;
+      this.crawledOffers.set(offerId, offer);
+    }
+  }
+
+  async getAdminStats(): Promise<{
+    total_offers: number;
+    approved_offers: number;
+    pending_offers: number;
+    sources: Record<string, number>;
+  }> {
+    const crawledOffers = Array.from(this.crawledOffers.values());
+    const sources: Record<string, number> = {};
+    
+    crawledOffers.forEach(offer => {
+      sources[offer.source] = (sources[offer.source] || 0) + 1;
+    });
+
+    return {
+      total_offers: crawledOffers.length,
+      approved_offers: crawledOffers.filter(o => o.status === 'approved').length,
+      pending_offers: crawledOffers.filter(o => o.status === 'pending').length,
+      sources,
+    };
   }
 }
 
