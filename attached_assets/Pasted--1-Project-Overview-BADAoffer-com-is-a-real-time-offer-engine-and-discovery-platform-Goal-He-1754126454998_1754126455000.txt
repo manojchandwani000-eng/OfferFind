@@ -1,0 +1,248 @@
+🔹 1. Project Overview
+
+> BADAoffer.com is a real-time offer engine and discovery platform.
+Goal: Help users find credit/debit card offers, merchant deals, and location-based discounts in one place.
+
+
+
+
+---
+
+🔹 2. Core Features
+
+🛒 For Users (Customers):
+
+Home Screen:
+
+Offer Categories (e.g., Food, Travel, Shopping, Recharge, etc.)
+
+Bank filter (ICICI, HDFC, SBI, etc.)
+
+Location-based Nearby Offers (using GPS)
+
+Search bar: e.g., "Dominos HDFC offer"
+
+Banner Slider for Top Offers / Festival Deals
+
+
+Bank Card Offers:
+
+Choose Bank → Show all running offers
+
+Card Type filter (Credit/Debit/UPI)
+
+Validity, Terms & Conditions popup
+
+Save/Bookmark offer
+
+
+Nearby Offers Tab:
+
+Auto-location detection
+
+Show nearby offline merchant offers (map/list view)
+
+
+Notifications & Alerts:
+
+Push notification for new offers (based on saved cards)
+
+Festival or location-based alerts
+
+
+Rewards (Future Phase):
+
+Reward points for using BADAoffer via QR scan or referral
+
+
+
+
+---
+
+🧑‍💼 For Merchants:
+
+Merchant Login Panel:
+
+Mobile OTP based login
+
+Dashboard with:
+
+Add New Offer
+
+View Offer Status (active/expired)
+
+View Engagement (clicks/views)
+
+
+
+Offer Creation Form:
+
+Merchant Name
+
+Offer Title (e.g., “10% off with ICICI Card”)
+
+Offer Type (Flat/BOGO/Cashback)
+
+Valid Dates
+
+Supported Cards (select banks)
+
+Upload Image
+
+Location Pin (Google Map)
+
+
+Merchant KYC (Optional for Tier-1):
+
+Upload GST, PAN, or Aadhaar for verified badge
+
+
+
+
+---
+
+🔹 3. User Interface (UI/UX) Guidelines
+
+Mobile-first design
+
+Blinkit-style layout for product/offer listing
+
+2-column layout with:
+
+Offer Image
+
+Short Title
+
+Bank + Type tag (HDFC | Credit)
+
+“See Offer” button
+
+
+Sticky search bar on top
+
+Bottom Navigation (Home | Search | Nearby | Profile)
+
+Floating Action Button for Merchants (Add Offer)
+
+
+🎨 Design Style:
+
+Theme Color: Blue + Orange/Red accents
+
+Rounded Cards (Radius: 20px)
+
+Smooth animation for offer open/close
+
+Font: Montserrat or Poppins
+
+
+
+---
+
+🔹 4. Technical Stack Recommendation
+
+Frontend: Flutter (for app) / React (for web)
+
+Backend: Node.js + Express
+
+Database: MongoDB / Firebase
+
+Location services: Google Maps API
+
+Notification: Firebase Cloud Messaging (FCM)
+
+Hosting: Vercel / Netlify (Web), Firebase/Play Store (App)
+
+
+
+---
+
+🔹 5. API & Backend Logic
+
+Get All Offers (with filters)
+
+Get Offers by Bank/Card
+
+Get Offers Near Location
+
+Merchant Login + Offer Submission API
+
+Admin Panel to Approve/Reject Offers
+
+Push Notification Trigger API
+
+
+
+---
+
+🔹 6. Future Phase (Add Later)
+
+Bank API integration (M2P etc. for real-time rewards)
+
+QR code-based offer claim system
+
+Offer tracking analytics (click-to-claim ratio)
+
+Referral Program (invite friends, get ₹20 reward)
+
+Premium Listings for Merchants (paid)
+
+
+
+---
+
+🔹 7. Security & Legal
+
+SSL Enabled
+
+Merchant verification to avoid fake offers
+
+Terms & Conditions link with every offer
+
+Allow “Report Offer” by users
+
+
+
+---
+
+🔹 8. Deliverables from Developer
+
+1. Admin Panel (Web)
+
+
+2. User App (Android-first)
+
+
+3. Merchant Panel (within app or web)
+
+
+4. API documentation
+
+
+5. Testing support (beta & production)
+
+
+
+
+---
+
+🔹 9. Sample Merchant Use-Case
+
+> Merchant Name: “Sagar Sweets”
+Offer: “15% off with HDFC Debit Card above ₹299”
+Location: Malviya Nagar, Jaipur
+Valid Dates: Aug 1 – Aug 31
+Merchant Dashboard: Will see views & claim stats
+
+
+
+
+---
+
+🔹 10. Branding & Assets
+
+App Name: BADAoffer.com
+
+Tagline: “Buy Anything, Grab Big Offers”
+
+Logo: 🛒 Red + Black logo with offer tag design
