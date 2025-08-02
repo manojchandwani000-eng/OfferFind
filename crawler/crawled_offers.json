@@ -1,110 +1,236 @@
 [
   {
-    "title": "Flipkart Pay Later",
-    "description": "Get instant credit up to ₹1,00,000 with Flipkart Pay Later",
-    "bank": "Flipkart",
-    "card_type": "Pay Later",
-    "discount": "No Cost EMI",
-    "validity": "Ongoing",
-    "merchant": "Flipkart",
-    "image": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
-    "terms": [
-      "Valid on select products",
-      "KYC required",
-      "Terms & conditions apply"
-    ],
-    "source": "flipkart",
-    "crawled_at": "2025-08-02T09:33:57.706589",
-    "category": "Shopping"
-  },
-  {
-    "title": "HDFC Bank Offers",
-    "description": "Get 10% instant discount up to ₹1,500 on HDFC Bank Cards",
-    "bank": "HDFC Bank",
-    "card_type": "Credit Card",
-    "discount": "10% OFF",
-    "validity": "Till 31st Dec 2024",
-    "merchant": "Flipkart",
-    "image": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
-    "terms": [
-      "Minimum purchase ₹3,000",
-      "Maximum discount ₹1,500",
-      "Valid once per customer"
-    ],
-    "source": "flipkart",
-    "crawled_at": "2025-08-02T09:33:57.706607",
-    "category": "Shopping"
-  },
-  {
-    "title": "Amazon Pay ICICI Credit Card",
-    "description": "5% unlimited cashback on Amazon, 1% on other spends",
-    "bank": "ICICI Bank",
-    "card_type": "Credit Card",
-    "discount": "5% Cashback",
-    "validity": "Ongoing",
-    "merchant": "Amazon",
-    "image": "https://images.unsplash.com/photo-1563013544-824ae1b704d3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
-    "terms": [
-      "5% on Amazon purchases",
-      "1% on all other spends",
-      "Annual fee waiver conditions apply"
-    ],
-    "source": "amazon",
-    "crawled_at": "2025-08-02T09:33:58.706936",
-    "category": "Shopping"
-  },
-  {
-    "title": "SBI Credit Card Offers",
-    "description": "Get 10% cashback up to ₹2,000 with SBI Credit Cards",
+    "title": "FiltersOnline OffersInstore OffersDirect Deals▶Convert to EMIDepartmental StoresElectronicsMobileOnl",
+    "description": "FiltersOnline OffersInstore OffersDirect Deals▶Convert to EMIDepartmental StoresElectronicsMobileOnl",
     "bank": "SBI Bank",
     "card_type": "Credit Card",
-    "discount": "10% Cashback",
-    "validity": "Till 15th Jan 2025",
-    "merchant": "Amazon",
-    "image": "https://images.unsplash.com/photo-1563013544-824ae1b704d3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
+    "discount": "Special Offer",
+    "validity": "Limited Time",
+    "merchant": "SBI Card",
+    "image": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
     "terms": [
-      "Minimum order ₹5,000",
-      "Maximum cashback ₹2,000",
-      "Valid twice per month"
+      "Terms & conditions apply",
+      "Limited time offer",
+      "Subject to availability"
     ],
-    "source": "amazon",
-    "crawled_at": "2025-08-02T09:33:58.706954",
+    "source": "sbi_card",
+    "crawled_at": "2025-08-02T09:45:37.258688",
+    "category": "Banking"
+  },
+  {
+    "title": "All offersCategories:AllDept stores & GroceryDiningEducationElectronics & MobilesEntertainmentFashio",
+    "description": "All offersCategories:AllDept stores & GroceryDiningEducationElectronics & MobilesEntertainmentFashio",
+    "bank": "SBI Bank",
+    "card_type": "Credit Card",
+    "discount": "Special Offer",
+    "validity": "Limited Time",
+    "merchant": "SBI Card",
+    "image": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
+    "terms": [
+      "Terms & conditions apply",
+      "Limited time offer",
+      "Subject to availability"
+    ],
+    "source": "sbi_card",
+    "crawled_at": "2025-08-02T09:45:37.263083",
+    "category": "Banking"
+  },
+  {
+    "title": "Direct Deals",
+    "description": "Direct Deals",
+    "bank": "SBI Bank",
+    "card_type": "Credit Card",
+    "discount": "Special Offer",
+    "validity": "Limited Time",
+    "merchant": "SBI Card",
+    "image": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
+    "terms": [
+      "Terms & conditions apply",
+      "Limited time offer",
+      "Subject to availability"
+    ],
+    "source": "sbi_card",
+    "crawled_at": "2025-08-02T09:45:37.263574",
+    "category": "Banking"
+  },
+  {
+    "title": "Exciting Bank Offers Across Popular Brands",
+    "description": "Exciting Bank Offers Across Popular Brands",
+    "bank": "ICICI Bank",
+    "card_type": "Credit Card",
+    "discount": "Special Offer",
+    "validity": "Limited Time",
+    "merchant": "ICICI Bank",
+    "image": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
+    "terms": [
+      "Terms & conditions apply",
+      "Limited time offer",
+      "Subject to availability"
+    ],
+    "source": "icici",
+    "crawled_at": "2025-08-02T09:45:43.302619",
+    "category": "Banking"
+  },
+  {
+    "title": "Exciting Bank Offers Across Popular Brands",
+    "description": "Exciting Bank Offers Across Popular Brands",
+    "bank": "ICICI Bank",
+    "card_type": "Credit Card",
+    "discount": "Special Offer",
+    "validity": "Limited Time",
+    "merchant": "ICICI Bank",
+    "image": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
+    "terms": [
+      "Terms & conditions apply",
+      "Limited time offer",
+      "Subject to availability"
+    ],
+    "source": "icici",
+    "crawled_at": "2025-08-02T09:45:43.302834",
+    "category": "Banking"
+  },
+  {
+    "title": "Exciting Bank Offers Across Popular Brands",
+    "description": "Exciting Bank Offers Across Popular Brands",
+    "bank": "ICICI Bank",
+    "card_type": "Credit Card",
+    "discount": "Special Offer",
+    "validity": "Limited Time",
+    "merchant": "ICICI Bank",
+    "image": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
+    "terms": [
+      "Terms & conditions apply",
+      "Limited time offer",
+      "Subject to availability"
+    ],
+    "source": "icici",
+    "crawled_at": "2025-08-02T09:45:43.302987",
+    "category": "Banking"
+  },
+  {
+    "title": "Discover Handpicked Coupons Just For You",
+    "description": "Iphone",
+    "bank": "ICICI Bank",
+    "card_type": "Credit Card",
+    "discount": "Special Offer",
+    "validity": "Limited Time",
+    "merchant": "ICICI Bank",
+    "image": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
+    "terms": [
+      "Terms & conditions apply",
+      "Limited time offer",
+      "Subject to availability"
+    ],
+    "source": "icici",
+    "crawled_at": "2025-08-02T09:45:43.305119",
+    "category": "Banking"
+  },
+  {
+    "title": "Flipkart Bank Offers",
+    "description": "Exclusive offers and deals available on Flipkart",
+    "bank": "All Banks",
+    "card_type": "Credit Card",
+    "discount": "Special Offers",
+    "validity": "Limited Time",
+    "merchant": "Flipkart",
+    "image": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
+    "terms": [
+      "Terms & conditions apply",
+      "Limited time offer",
+      "Subject to availability"
+    ],
+    "source": "flipkart",
+    "crawled_at": "2025-08-02T09:46:01.684968",
     "category": "Shopping"
   },
   {
-    "title": "HDFC Bank Swiggy Offer",
-    "description": "Get 20% off up to ₹100 on food orders with HDFC Cards",
-    "bank": "HDFC Bank",
-    "card_type": "Debit Card",
-    "discount": "20% OFF",
-    "validity": "Till 31st Dec 2024",
-    "merchant": "Swiggy",
-    "image": "https://images.unsplash.com/photo-1513104890138-7c749659a591?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
+    "title": "Customers’ Most-Loved products",
+    "description": "Customers’ Most-Loved productsExplore moreWall1ders Golden Mirror Stickers - Acrylic Wall Decor, Lar",
+    "bank": "All Banks",
+    "card_type": "Credit Card",
+    "discount": "Special Offer",
+    "validity": "Limited Time",
+    "merchant": "Amazon",
+    "image": "https://m.media-amazon.com/images/I/41Mm0jb8XML._SR145,145_.jpg",
     "terms": [
-      "Minimum order ₹199",
-      "Maximum discount ₹100",
-      "Valid 5 times per month"
+      "Terms & conditions apply",
+      "Limited time offer",
+      "Subject to availability"
     ],
-    "source": "swiggy",
-    "crawled_at": "2025-08-02T09:33:59.707288",
-    "category": "Food"
+    "source": "amazon",
+    "crawled_at": "2025-08-02T09:46:07.317847",
+    "category": "Shopping"
   },
   {
-    "title": "Axis Bank Credit Card",
-    "description": "Get 25% off up to ₹125 on your first 3 orders",
-    "bank": "Axis Bank",
+    "title": "Up to 60% off",
+    "description": "Up to 60% offExplore more deals25% offFreedom Sale Deal₹85,990.00₹85,99000M.R.P:₹1,14,990.00₹1,14,99",
+    "bank": "All Banks",
     "card_type": "Credit Card",
-    "discount": "25% OFF",
-    "validity": "Till 28th Feb 2025",
-    "merchant": "Swiggy",
-    "image": "https://images.unsplash.com/photo-1513104890138-7c749659a591?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
+    "discount": "60% OFF",
+    "validity": "Limited Time",
+    "merchant": "Amazon",
+    "image": "https://m.media-amazon.com/images/G/31/sthaneka/ASCENT_AugART25/Dossier_Spotlight__Ascent._CB805015207_UC343,180_.png",
     "terms": [
-      "New users only",
-      "Maximum discount ₹125",
-      "Valid on first 3 orders"
+      "Terms & conditions apply",
+      "Limited time offer",
+      "Subject to availability"
     ],
-    "source": "swiggy",
-    "crawled_at": "2025-08-02T09:33:59.707306",
-    "category": "Food"
+    "source": "amazon",
+    "crawled_at": "2025-08-02T09:46:07.320553",
+    "category": "Shopping"
+  },
+  {
+    "title": "20% Cashback*",
+    "description": "20% Cashback*",
+    "bank": "All Banks",
+    "card_type": "Credit Card",
+    "discount": "Cashback Offer",
+    "validity": "Limited Time",
+    "merchant": "Amazon",
+    "image": "https://m.media-amazon.com/images/I/018c1Co-eSL.jpg",
+    "terms": [
+      "Terms & conditions apply",
+      "Limited time offer",
+      "Subject to availability"
+    ],
+    "source": "amazon",
+    "crawled_at": "2025-08-02T09:46:07.321143",
+    "category": "Shopping"
+  },
+  {
+    "title": "20% Cashback*",
+    "description": "20% Cashback*",
+    "bank": "All Banks",
+    "card_type": "Credit Card",
+    "discount": "Cashback Offer",
+    "validity": "Limited Time",
+    "merchant": "Amazon",
+    "image": "https://m.media-amazon.com/images/I/018c1Co-eSL.jpg",
+    "terms": [
+      "Terms & conditions apply",
+      "Limited time offer",
+      "Subject to availability"
+    ],
+    "source": "amazon",
+    "crawled_at": "2025-08-02T09:46:07.321476",
+    "category": "Shopping"
+  },
+  {
+    "title": "BigBasket Grocery Deals",
+    "description": "Exclusive offers and deals available on BigBasket",
+    "bank": "All Banks",
+    "card_type": "Credit Card",
+    "discount": "Special Offers",
+    "validity": "Limited Time",
+    "merchant": "BigBasket",
+    "image": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=150",
+    "terms": [
+      "Terms & conditions apply",
+      "Limited time offer",
+      "Subject to availability"
+    ],
+    "source": "bigbasket",
+    "crawled_at": "2025-08-02T09:46:24.750074",
+    "category": "Grocery"
   }
 ]
