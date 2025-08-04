@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertBookmarkSchema } from "@shared/schema";
+import { insertBookmarkSchema, insertUserSchema, insertUserCardSchema, insertNotificationSchema } from "@shared/schema";
 import multer from "multer";
 import fs from "fs/promises";
 import path from "path";
@@ -197,6 +197,138 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: `Offer ${action}d successfully` });
     } catch (error) {
       res.status(500).json({ message: `Failed to ${req.params.action} offer` });
+    }
+  });
+
+  // Location-based API routes for real-time notifications
+  app.get("/api/nearby-offers", async (req, res) => {
+    try {
+      const { latitude, longitude, radius } = req.query;
+      if (!latitude || !longitude) {
+        return res.status(400).json({ message: "Latitude and longitude are required" });
+      }
+      
+      const nearbyOffers = await storage.getNearbyOffers(
+        parseFloat(latitude as string),
+        parseFloat(longitude as string),
+        radius ? parseFloat(radius as string) : 5
+      );
+      res.json(nearbyOffers);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch nearby offers" });
+    }
+  });
+
+  app.get("/api/nearby-merchants", async (req, res) => {
+    try {
+      const { latitude, longitude, radius } = req.query;
+      if (!latitude || !longitude) {
+        return res.status(400).json({ message: "Latitude and longitude are required" });
+      }
+      
+      const nearbyMerchants = await storage.getNearbyMerchantLocations(
+        parseFloat(latitude as string),
+        parseFloat(longitude as string),
+        radius ? parseFloat(radius as string) : 5
+      );
+      res.json(nearbyMerchants);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch nearby merchants" });
+    }
+  });
+
+  // Location-based offer matching (Core notification engine)
+  app.post("/api/check-location-offers", async (req, res) => {
+    try {
+      const { userId, latitude, longitude } = req.body;
+      if (!userId || !latitude || !longitude) {
+        return res.status(400).json({ message: "userId, latitude, and longitude are required" });
+      }
+      
+      const matches = await storage.checkLocationBasedOffers(userId, latitude, longitude);
+      
+      // Create notifications for matched offers
+      for (const match of matches) {
+        await storage.createNotification({
+          userId,
+          offerId: match.offer.id,
+          merchantLocationId: match.location.id,
+          type: "location_based",
+          title: `Near ${match.merchant.name}!`,
+          message: `${match.offer.discountValue} off with your ${match.matchingCards[0]?.cardType || 'card'} - ${Math.round(match.distance * 1000)}m away`,
+          isRead: false,
+          isSent: false,
+        });
+      }
+      
+      res.json({ matches, notifications_created: matches.length });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to check location offers" });
+    }
+  });
+
+  // User management routes
+  app.post("/api/users", async (req, res) => {
+    try {
+      const validatedData = insertUserSchema.parse(req.body);
+      const user = await storage.createUser(validatedData);
+      res.status(201).json(user);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid user data" });
+    }
+  });
+
+  app.get("/api/users/:userId/cards", async (req, res) => {
+    try {
+      const cards = await storage.getUserCards(req.params.userId);
+      res.json(cards);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch user cards" });
+    }
+  });
+
+  app.post("/api/users/:userId/cards", async (req, res) => {
+    try {
+      const validatedData = insertUserCardSchema.parse({
+        ...req.body,
+        userId: req.params.userId
+      });
+      const card = await storage.addUserCard(validatedData);
+      res.status(201).json(card);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid card data" });
+    }
+  });
+
+  // Notification routes
+  app.get("/api/users/:userId/notifications", async (req, res) => {
+    try {
+      const notifications = await storage.getNotifications(req.params.userId);
+      res.json(notifications);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch notifications" });
+    }
+  });
+
+  app.get("/api/users/:userId/notifications/unread", async (req, res) => {
+    try {
+      const notifications = await storage.getUnreadNotifications(req.params.userId);
+      res.json(notifications);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch unread notifications" });
+    }
+  });
+
+  app.patch("/api/notifications/:notificationId/read", async (req, res) => {
+    try {
+      const success = await storage.markNotificationAsRead(req.params.notificationId);
+      if (success) {
+        res.json({ message: "Notification marked as read" });
+      } else {
+        res.status(404).json({ message: "Notification not found" });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Failed to mark notification as read" });
     }
   });
 

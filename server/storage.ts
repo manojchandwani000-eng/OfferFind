@@ -1,4 +1,9 @@
-import { type Category, type Bank, type Offer, type BannerOffer, type Bookmark, type InsertCategory, type InsertBank, type InsertOffer, type InsertBannerOffer, type InsertBookmark } from "@shared/schema";
+import { 
+  type Category, type Bank, type Offer, type BannerOffer, type Bookmark,
+  type User, type UserCard, type Merchant, type MerchantLocation, type Notification,
+  type InsertCategory, type InsertBank, type InsertOffer, type InsertBannerOffer, type InsertBookmark,
+  type InsertUser, type InsertUserCard, type InsertMerchant, type InsertMerchantLocation, type InsertNotification 
+} from "@shared/schema";
 import { randomUUID } from "crypto";
 
 interface CrawledOffer {
@@ -32,6 +37,7 @@ export interface IStorage {
   getOfferById(id: string): Promise<Offer | undefined>;
   getTrendingOffers(): Promise<Offer[]>;
   getFeaturedOffers(): Promise<Offer[]>;
+  getNearbyOffers(latitude: number, longitude: number, radiusKm?: number): Promise<Array<Offer & { distance: number; merchantLocation?: MerchantLocation }>>;
   
   // Banner Offers
   getBannerOffers(): Promise<BannerOffer[]>;
@@ -41,6 +47,43 @@ export interface IStorage {
   addBookmark(bookmark: InsertBookmark): Promise<Bookmark>;
   removeBookmark(offerId: string, userId?: string): Promise<boolean>;
   isBookmarked(offerId: string, userId?: string): Promise<boolean>;
+  
+  // Users & Authentication
+  createUser(user: InsertUser): Promise<User>;
+  getUserById(id: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  updateUser(id: string, user: Partial<User>): Promise<User | undefined>;
+  
+  // User Cards
+  getUserCards(userId: string): Promise<UserCard[]>;
+  addUserCard(card: InsertUserCard): Promise<UserCard>;
+  removeUserCard(cardId: string): Promise<boolean>;
+  
+  // Merchants
+  getMerchants(): Promise<Merchant[]>;
+  getMerchantById(id: string): Promise<Merchant | undefined>;
+  createMerchant(merchant: InsertMerchant): Promise<Merchant>;
+  
+  // Merchant Locations
+  getMerchantLocations(merchantId?: string): Promise<MerchantLocation[]>;
+  addMerchantLocation(location: InsertMerchantLocation): Promise<MerchantLocation>;
+  getNearbyMerchantLocations(latitude: number, longitude: number, radiusKm?: number): Promise<Array<MerchantLocation & { distance: number }>>;
+  
+  // Notifications
+  getNotifications(userId: string): Promise<Notification[]>;
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  markNotificationAsRead(notificationId: string): Promise<boolean>;
+  markNotificationAsSent(notificationId: string): Promise<boolean>;
+  getUnreadNotifications(userId: string): Promise<Notification[]>;
+  
+  // Location-based offer matching
+  checkLocationBasedOffers(userId: string, latitude: number, longitude: number): Promise<Array<{
+    offer: Offer;
+    merchant: Merchant;
+    location: MerchantLocation;
+    distance: number;
+    matchingCards: UserCard[];
+  }>>;
   
   // Admin/Crawler methods
   getCrawledOffers(): Promise<CrawledOffer[]>;
@@ -61,9 +104,31 @@ export class MemStorage implements IStorage {
   private bannerOffers: Map<string, BannerOffer> = new Map();
   private bookmarks: Map<string, Bookmark> = new Map();
   private crawledOffers: Map<string, CrawledOffer> = new Map();
+  private users: Map<string, User> = new Map();
+  private userCards: Map<string, UserCard> = new Map();
+  private merchants: Map<string, Merchant> = new Map();
+  private merchantLocations: Map<string, MerchantLocation> = new Map();
+  private notifications: Map<string, Notification> = new Map();
 
   constructor() {
     this.seedData();
+  }
+
+  // Utility function to calculate distance between two coordinates (Haversine formula)
+  private calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
+    const R = 6371; // Earth's radius in kilometers
+    const dLat = (lat2 - lat1) * (Math.PI / 180);
+    const dLon = (lon2 - lon1) * (Math.PI / 180);
+    
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * (Math.PI / 180)) *
+        Math.cos(lat2 * (Math.PI / 180)) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+    
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c; // Distance in kilometers
   }
 
   private seedData() {
@@ -197,7 +262,128 @@ export class MemStorage implements IStorage {
 
     offersData.forEach(offer => {
       const id = randomUUID();
-      this.offers.set(id, { ...offer, id });
+      this.offers.set(id, { 
+        ...offer, 
+        id,
+        createdAt: new Date(),
+        merchantId: null,
+        isLocationBased: false,
+        sourceUrl: null,
+        crawledAt: null,
+        status: "active"
+      });
+    });
+
+    // Seed Merchants with location data
+    const merchantsData: Array<InsertMerchant & { id?: string }> = [
+      {
+        name: "Domino's Pizza",
+        category: "Food",
+        logo: "https://images.unsplash.com/photo-1513104890138-7c749659a591?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100",
+        website: "https://dominos.co.in",
+      },
+      {
+        name: "McDonald's",
+        category: "Food", 
+        logo: "https://images.unsplash.com/photo-1551782450-17144efb9c50?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100",
+        website: "https://mcdonalds.co.in",
+      },
+      {
+        name: "Reliance Digital",
+        category: "Shopping",
+        logo: "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100",
+        website: "https://reliancedigital.in",
+      },
+    ];
+
+    const merchantIds: Record<string, string> = {};
+    merchantsData.forEach((merchant, index) => {
+      const id = randomUUID();
+      merchantIds[merchant.name] = id;
+      this.merchants.set(id, { 
+        ...merchant, 
+        id,
+        createdAt: new Date(),
+        isActive: true
+      });
+    });
+
+    // Seed Merchant Locations (Mumbai locations for demo)
+    const locationData: Array<InsertMerchantLocation & { merchantName: string }> = [
+      {
+        merchantName: "Domino's Pizza",
+        name: "Domino's Bandra West",
+        address: "Shop 15, Linking Road, Bandra West, Mumbai",
+        latitude: 19.0544,
+        longitude: 72.8294,
+        city: "Mumbai",
+        state: "Maharashtra", 
+        pincode: "400050",
+      },
+      {
+        merchantName: "Domino's Pizza",
+        name: "Domino's Andheri East",
+        address: "Chakala Industrial Estate, Andheri East, Mumbai",
+        latitude: 19.1136,
+        longitude: 72.8697,
+        city: "Mumbai",
+        state: "Maharashtra",
+        pincode: "400099",
+      },
+      {
+        merchantName: "McDonald's",
+        name: "McDonald's Phoenix Mills",
+        address: "Phoenix Mills, Lower Parel, Mumbai",
+        latitude: 19.0176,
+        longitude: 72.8378,
+        city: "Mumbai", 
+        state: "Maharashtra",
+        pincode: "400013",
+      },
+      {
+        merchantName: "Reliance Digital",
+        name: "Reliance Digital R-City Mall",
+        address: "R-City Mall, Ghatkopar West, Mumbai",
+        latitude: 19.0896,
+        longitude: 72.9081,
+        city: "Mumbai",
+        state: "Maharashtra", 
+        pincode: "400086",
+      },
+    ];
+
+    locationData.forEach(location => {
+      const id = randomUUID();
+      const merchantId = merchantIds[location.merchantName];
+      if (merchantId) {
+        this.merchantLocations.set(id, {
+          id,
+          merchantId,
+          name: location.name,
+          address: location.address,
+          latitude: location.latitude.toString(),
+          longitude: location.longitude.toString(),
+          city: location.city,
+          state: location.state,
+          pincode: location.pincode,
+          isActive: true,
+          createdAt: new Date(),
+        });
+      }
+    });
+
+    // Update some offers to be location-based
+    const locationBasedOffers = Array.from(this.offers.values()).slice(0, 2);
+    locationBasedOffers.forEach((offer, index) => {
+      const merchantName = index === 0 ? "Domino's Pizza" : "McDonald's";
+      const merchantId = merchantIds[merchantName];
+      if (merchantId) {
+        this.offers.set(offer.id, {
+          ...offer,
+          merchantId,
+          isLocationBased: true,
+        });
+      }
     });
 
     // Seed Banner Offers
@@ -209,7 +395,7 @@ export class MemStorage implements IStorage {
         gradientFrom: "purple-900/80",
         gradientTo: "pink-900/80",
         buttonText: "Explore Now",
-        offerId: null as string | null,
+        offerId: null,
       },
       {
         title: "💳 Premium Cards",
@@ -218,7 +404,7 @@ export class MemStorage implements IStorage {
         gradientFrom: "blue-900/80",
         gradientTo: "cyan-900/80",
         buttonText: "View Offers",
-        offerId: null as string | null,
+        offerId: null,
       },
     ];
 
@@ -288,10 +474,11 @@ export class MemStorage implements IStorage {
 
   async addBookmark(bookmark: InsertBookmark): Promise<Bookmark> {
     const id = randomUUID();
-    const newBookmark: Bookmark = { 
-      ...bookmark, 
-      id, 
-      createdAt: new Date() 
+    const newBookmark: Bookmark = {
+      id,
+      offerId: bookmark.offerId,
+      userId: bookmark.userId || "default_user",
+      createdAt: new Date(),
     };
     this.bookmarks.set(id, newBookmark);
     return newBookmark;
@@ -312,6 +499,242 @@ export class MemStorage implements IStorage {
     return Array.from(this.bookmarks.values()).some(
       bookmark => bookmark.offerId === offerId && bookmark.userId === userId
     );
+  }
+
+  // Location-based offers
+  async getNearbyOffers(latitude: number, longitude: number, radiusKm = 5): Promise<Array<Offer & { distance: number; merchantLocation?: MerchantLocation }>> {
+    const nearbyOffers: Array<Offer & { distance: number; merchantLocation?: MerchantLocation }> = [];
+    
+    const offers = Array.from(this.offers.values()).filter(offer => offer.isLocationBased && offer.merchantId);
+    
+    for (const offer of offers) {
+      const merchantLocations = Array.from(this.merchantLocations.values())
+        .filter(loc => loc.merchantId === offer.merchantId && loc.isActive);
+      
+      for (const location of merchantLocations) {
+        const distance = this.calculateDistance(
+          latitude,
+          longitude,
+          parseFloat(location.latitude),
+          parseFloat(location.longitude)
+        );
+        
+        if (distance <= radiusKm) {
+          nearbyOffers.push({
+            ...offer,
+            distance,
+            merchantLocation: location
+          });
+        }
+      }
+    }
+    
+    return nearbyOffers.sort((a, b) => a.distance - b.distance);
+  }
+
+  // Users & Authentication
+  async createUser(user: InsertUser): Promise<User> {
+    const id = randomUUID();
+    const newUser: User = {
+      ...user,
+      id,
+      createdAt: new Date(),
+    };
+    this.users.set(id, newUser);
+    return newUser;
+  }
+
+  async getUserById(id: string): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(user => user.email === email);
+  }
+
+  async updateUser(id: string, user: Partial<User>): Promise<User | undefined> {
+    const existingUser = this.users.get(id);
+    if (existingUser) {
+      const updatedUser = { ...existingUser, ...user };
+      this.users.set(id, updatedUser);
+      return updatedUser;
+    }
+    return undefined;
+  }
+
+  // User Cards
+  async getUserCards(userId: string): Promise<UserCard[]> {
+    return Array.from(this.userCards.values()).filter(card => card.userId === userId && card.isActive);
+  }
+
+  async addUserCard(card: InsertUserCard): Promise<UserCard> {
+    const id = randomUUID();
+    const newCard: UserCard = {
+      ...card,
+      id,
+      createdAt: new Date(),
+    };
+    this.userCards.set(id, newCard);
+    return newCard;
+  }
+
+  async removeUserCard(cardId: string): Promise<boolean> {
+    const card = this.userCards.get(cardId);
+    if (card) {
+      this.userCards.set(cardId, { ...card, isActive: false });
+      return true;
+    }
+    return false;
+  }
+
+  // Merchants
+  async getMerchants(): Promise<Merchant[]> {
+    return Array.from(this.merchants.values()).filter(merchant => merchant.isActive);
+  }
+
+  async getMerchantById(id: string): Promise<Merchant | undefined> {
+    return this.merchants.get(id);
+  }
+
+  async createMerchant(merchant: InsertMerchant): Promise<Merchant> {
+    const id = randomUUID();
+    const newMerchant: Merchant = {
+      ...merchant,
+      id,
+      createdAt: new Date(),
+    };
+    this.merchants.set(id, newMerchant);
+    return newMerchant;
+  }
+
+  // Merchant Locations
+  async getMerchantLocations(merchantId?: string): Promise<MerchantLocation[]> {
+    const locations = Array.from(this.merchantLocations.values()).filter(loc => loc.isActive);
+    return merchantId ? locations.filter(loc => loc.merchantId === merchantId) : locations;
+  }
+
+  async addMerchantLocation(location: InsertMerchantLocation): Promise<MerchantLocation> {
+    const id = randomUUID();
+    const newLocation: MerchantLocation = {
+      ...location,
+      id,
+      createdAt: new Date(),
+    };
+    this.merchantLocations.set(id, newLocation);
+    return newLocation;
+  }
+
+  async getNearbyMerchantLocations(latitude: number, longitude: number, radiusKm = 5): Promise<Array<MerchantLocation & { distance: number }>> {
+    const nearbyLocations: Array<MerchantLocation & { distance: number }> = [];
+    
+    const locations = Array.from(this.merchantLocations.values()).filter(loc => loc.isActive);
+    
+    for (const location of locations) {
+      const distance = this.calculateDistance(
+        latitude,
+        longitude,
+        parseFloat(location.latitude),
+        parseFloat(location.longitude)
+      );
+      
+      if (distance <= radiusKm) {
+        nearbyLocations.push({
+          ...location,
+          distance
+        });
+      }
+    }
+    
+    return nearbyLocations.sort((a, b) => a.distance - b.distance);
+  }
+
+  // Notifications
+  async getNotifications(userId: string): Promise<Notification[]> {
+    return Array.from(this.notifications.values())
+      .filter(notification => notification.userId === userId)
+      .sort((a, b) => b.triggeredAt.getTime() - a.triggeredAt.getTime());
+  }
+
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const id = randomUUID();
+    const newNotification: Notification = {
+      ...notification,
+      id,
+      triggeredAt: new Date(),
+    };
+    this.notifications.set(id, newNotification);
+    return newNotification;
+  }
+
+  async markNotificationAsRead(notificationId: string): Promise<boolean> {
+    const notification = this.notifications.get(notificationId);
+    if (notification) {
+      this.notifications.set(notificationId, { ...notification, isRead: true });
+      return true;
+    }
+    return false;
+  }
+
+  async markNotificationAsSent(notificationId: string): Promise<boolean> {
+    const notification = this.notifications.get(notificationId);
+    if (notification) {
+      this.notifications.set(notificationId, { ...notification, isSent: true, sentAt: new Date() });
+      return true;
+    }
+    return false;
+  }
+
+  async getUnreadNotifications(userId: string): Promise<Notification[]> {
+    return Array.from(this.notifications.values())
+      .filter(notification => notification.userId === userId && !notification.isRead)
+      .sort((a, b) => b.triggeredAt.getTime() - a.triggeredAt.getTime());
+  }
+
+  // Location-based offer matching (Core feature for Domino's-style notifications)
+  async checkLocationBasedOffers(userId: string, latitude: number, longitude: number): Promise<Array<{
+    offer: Offer;
+    merchant: Merchant;
+    location: MerchantLocation;
+    distance: number;
+    matchingCards: UserCard[];
+  }>> {
+    const userCards = await this.getUserCards(userId);
+    const nearbyOffers = await this.getNearbyOffers(latitude, longitude, 1); // 1km radius
+    
+    const matches: Array<{
+      offer: Offer;
+      merchant: Merchant;  
+      location: MerchantLocation;
+      distance: number;
+      matchingCards: UserCard[];
+    }> = [];
+    
+    for (const nearbyOffer of nearbyOffers) {
+      if (nearbyOffer.merchantLocation && nearbyOffer.merchantId) {
+        const merchant = await this.getMerchantById(nearbyOffer.merchantId);
+        if (merchant) {
+          // Find matching user cards for this offer
+          const matchingCards = userCards.filter(card => {
+            return card.bankId === nearbyOffer.bankId && 
+                   (nearbyOffer.cardType === "Credit Card" ? card.cardType === "Credit Card" :
+                    nearbyOffer.cardType === "Debit Card" ? card.cardType === "Debit Card" : 
+                    true); // UPI works with any card
+          });
+          
+          if (matchingCards.length > 0) {
+            matches.push({
+              offer: nearbyOffer,
+              merchant,
+              location: nearbyOffer.merchantLocation,
+              distance: nearbyOffer.distance,
+              matchingCards
+            });
+          }
+        }
+      }
+    }
+    
+    return matches;
   }
 
   // Admin/Crawler methods

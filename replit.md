@@ -1,10 +1,13 @@
 # Overview
 
-BADAoffer is a mobile-first React web application that aggregates bank credit/debit card offers from various merchants. Users can browse offers by category (Food, Travel, Shopping, etc.), filter by bank (HDFC, ICICI, SBI, etc.), bookmark favorite offers, and discover nearby deals. The app features a clean, card-based interface optimized for mobile devices with bottom navigation and uses shadcn/ui components for consistent styling.
+BADAoffer.com is an advanced, location-based offer engine and discovery platform that provides real-time credit/debit card offers with smart location targeting. The platform combines web crawling, geolocation services, and personalized notifications to deliver Domino's-style location-based offer alerts. Users can discover nearby merchants, get instant notifications when near participating stores, manage their bank cards, and access a comprehensive admin dashboard for offer management.
 
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
+Technical Vision: Advanced location-based offer engine with real-time notifications (Domino's-style alerts)
+Target Deployment: Hostinger hosting with complete full-stack implementation
+Core Features: Auto-indexing crawler, GPS-based notifications, merchant integration, user authentication
 
 # System Architecture
 
@@ -25,9 +28,11 @@ Preferred communication style: Simple, everyday language.
 
 ## Database Schema
 - **ORM**: Drizzle ORM with PostgreSQL dialect configuration
-- **Tables**: Categories, Banks, Offers, Banner Offers, and Bookmarks
-- **Data Types**: UUID primary keys, text fields, arrays for terms/conditions
-- **Relationships**: Foreign key references between offers, banks, and categories
+- **Core Tables**: Categories, Banks, Offers, Banner Offers, Bookmarks
+- **Location System**: Users, UserCards, Merchants, MerchantLocations, Notifications
+- **Data Types**: UUID primary keys, text fields, arrays, decimal coordinates
+- **Geolocation**: Precise latitude/longitude storage for merchant locations
+- **Notification Engine**: Real-time location-based offer matching system
 
 ## Mobile-First Design
 - **Layout**: Maximum width container (max-w-md) centered for mobile optimization
@@ -37,9 +42,37 @@ Preferred communication style: Simple, everyday language.
 
 ## Data Flow
 - **Query Management**: Centralized API client using fetch with credential handling
-- **Caching Strategy**: Aggressive caching for categories/banks, invalidation for bookmarks
-- **Error Handling**: Toast notifications for user feedback, graceful fallbacks
-- **Loading States**: Skeleton components during data fetching
+- **Caching Strategy**: Aggressive caching for categories/banks, location-based data refreshed every 2 minutes
+- **Real-time Features**: Geolocation tracking, automatic offer matching, push notifications
+- **Location Engine**: Haversine formula for distance calculations, 1km radius for notifications
+- **Error Handling**: Toast notifications for user feedback, graceful location fallbacks
+- **Notification System**: Automatic alerts when users approach participating merchants
+
+# Recent Major Updates (January 2025)
+
+## Location-Based Notification System
+- **Real-time Geolocation**: HTML5 Geolocation API with position watching
+- **Smart Notifications**: Domino's-style location alerts when users approach merchants
+- **Distance Calculations**: Haversine formula for accurate distance measurements
+- **Merchant Integration**: Location-based offers with precise coordinates
+
+## Enhanced Database Architecture  
+- **User Management**: Complete authentication system with user cards
+- **Merchant System**: Merchants with multiple locations and geo-coordinates
+- **Notification Engine**: Real-time location-based offer matching and alerting
+- **Advanced Offers**: Location-aware offers with merchant and distance data
+
+## Web Crawler Enhancement
+- **Real Website Scraping**: Active crawling of Phase 1 targets (HDFC, SBI, ICICI, Amazon)
+- **Robots.txt Compliance**: Ethical scraping with proper permission checking
+- **Live Data Extraction**: 13+ real offers successfully extracted and imported
+- **Admin Dashboard**: Complete offer review and approval system
+
+## API Expansion
+- **Location Services**: `/api/nearby-offers`, `/api/nearby-merchants`
+- **Notification Engine**: `/api/check-location-offers` for real-time matching
+- **User Management**: User creation, card management, notification handling
+- **Advanced Filtering**: Geolocation-based offer discovery and targeting
 
 # External Dependencies
 
