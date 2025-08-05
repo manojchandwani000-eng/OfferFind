@@ -5,6 +5,7 @@ import { insertBookmarkSchema, insertUserSchema, insertUserCardSchema, insertNot
 import { authenticateToken, requireAdmin, requireMerchant, AuthRequest } from "./auth";
 import authRoutes from "./auth-routes";
 import { crawlAndUpdateOffers } from "../crawler/run_crawler";
+import { notificationService } from "./notification-service";
 import multer from "multer";
 import fs from "fs/promises";
 import path from "path";
@@ -14,6 +15,115 @@ const upload = multer({ dest: "uploads/" });
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
   app.use("/api/auth", authRoutes);
+
+  // Notification routes
+  app.post("/api/notifications/subscribe", authenticateToken, async (req: AuthRequest, res) => {
+    try {
+      const { subscription, endpoint, keys } = req.body;
+      const userId = req.user?.id;
+
+      if (!userId) {
+        return res.status(401).json({ message: "User not found" });
+      }
+
+      // Store push subscription in user preferences
+      const user = await storage.getUserById(userId);
+      if (user) {
+        const updatedPreferences = {
+          ...user.preferences,
+          pushSubscription: {
+            endpoint,
+            keys,
+            subscriptionData: subscription
+          }
+        };
+
+        await storage.updateUserPreferences(userId, updatedPreferences);
+      }
+
+      res.json({ success: true, message: "Push notification subscription saved" });
+    } catch (error) {
+      console.error("Error saving push subscription:", error);
+      res.status(500).json({ message: "Failed to save push subscription" });
+    }
+  });
+
+  app.post("/api/notifications/unsubscribe", authenticateToken, async (req: AuthRequest, res) => {
+    try {
+      const userId = req.user?.id;
+
+      if (!userId) {
+        return res.status(401).json({ message: "User not found" });
+      }
+
+      // Remove push subscription from user preferences
+      const user = await storage.getUserById(userId);
+      if (user && user.preferences) {
+        const updatedPreferences = {
+          ...user.preferences,
+          pushSubscription: null
+        };
+
+        await storage.updateUserPreferences(userId, updatedPreferences);
+      }
+
+      res.json({ success: true, message: "Push notification subscription removed" });
+    } catch (error) {
+      console.error("Error removing push subscription:", error);
+      res.status(500).json({ message: "Failed to remove push subscription" });
+    }
+  });
+
+  app.post("/api/notifications/test", authenticateToken, async (req: AuthRequest, res) => {
+    try {
+      const userId = req.user?.id;
+      const { title, message, type } = req.body;
+
+      if (!userId) {
+        return res.status(401).json({ message: "User not found" });
+      }
+
+      // Send test notification using notification service
+      const result = await notificationService.sendTestNotification({
+        userId,
+        title: title || "🎯 Test Notification",
+        message: message || "This is a test notification from BADAoffer!",
+        type: type || "system"
+      });
+
+      res.json({ 
+        success: result, 
+        message: result ? "Test notification sent" : "Failed to send test notification" 
+      });
+    } catch (error) {
+      console.error("Error sending test notification:", error);
+      res.status(500).json({ message: "Failed to send test notification" });
+    }
+  });
+
+  app.post("/api/check-location-offers", authenticateToken, async (req: AuthRequest, res) => {
+    try {
+      const userId = req.user?.id;
+      const { latitude, longitude } = req.body;
+
+      if (!userId || !latitude || !longitude) {
+        return res.status(400).json({ message: "Missing required data" });
+      }
+
+      // Check for nearby offers and send notifications
+      await notificationService.checkLocationBasedOffers({
+        userId,
+        userLat: parseFloat(latitude),
+        userLng: parseFloat(longitude),
+        maxDistance: 1000 // 1km radius
+      });
+
+      res.json({ success: true, message: "Location checked for offers" });
+    } catch (error) {   
+      console.error("Error checking location offers:", error);
+      res.status(500).json({ message: "Failed to check location offers" });
+    }
+  });
   // Categories
   app.get("/api/categories", async (req, res) => {
     try {

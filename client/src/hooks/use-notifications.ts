@@ -1,161 +1,266 @@
-import { useState, useEffect, useCallback } from 'react';
-import { useToast } from '@/hooks/use-toast';
+import { useState, useEffect } from "react";
+import { useToast } from "@/hooks/use-toast";
 
-export interface NotificationData {
-  id: string;
+interface NotificationState {
+  permission: NotificationPermission;
+  isSupported: boolean;
+  isSubscribed: boolean;
+}
+
+interface PushNotificationOptions {
   title: string;
-  message: string;
-  type: 'new_offer' | 'location_alert' | 'price_drop' | 'merchant_update';
-  timestamp: Date;
-  isRead: boolean;
-  offerId?: string;
-  merchantId?: string;
-  distance?: number;
+  body: string;
+  icon?: string;
+  badge?: string;
+  tag?: string;
+  data?: any;
+  requireInteraction?: boolean;
+  actions?: NotificationAction[];
 }
 
-interface UseNotificationsReturn {
-  notifications: NotificationData[];
-  unreadCount: number;
-  requestPermission: () => Promise<boolean>;
-  showNotification: (data: Omit<NotificationData, 'id' | 'timestamp' | 'isRead'>) => void;
-  markAsRead: (id: string) => void;
-  markAllAsRead: () => void;
-  clearNotifications: () => void;
-  permissionStatus: NotificationPermission;
-}
-
-export function useNotifications(): UseNotificationsReturn {
-  const [notifications, setNotifications] = useState<NotificationData[]>([]);
-  const [permissionStatus, setPermissionStatus] = useState<NotificationPermission>(
-    typeof window !== 'undefined' && 'Notification' in window 
-      ? Notification.permission 
-      : 'denied'
-  );
+export function useNotifications() {
   const { toast } = useToast();
+  const [state, setState] = useState<NotificationState>({
+    permission: "default",
+    isSupported: false,
+    isSubscribed: false,
+  });
 
-  const requestPermission = useCallback(async (): Promise<boolean> => {
-    if (!('Notification' in window)) {
-      toast({
-        title: "Notifications not supported",
-        description: "Your browser doesn't support notifications",
-        variant: "destructive",
-      });
-      return false;
-    }
-
-    if (Notification.permission === 'granted') {
-      return true;
-    }
-
-    const permission = await Notification.requestPermission();
-    setPermissionStatus(permission);
+  useEffect(() => {
+    // Check if notifications are supported
+    const isSupported = "Notification" in window && "serviceWorker" in navigator;
     
-    if (permission === 'granted') {
+    setState(prev => ({
+      ...prev,
+      isSupported,
+      permission: isSupported ? Notification.permission : "denied",
+    }));
+
+    // Check if user is already subscribed
+    if (isSupported) {
+      checkSubscriptionStatus();
+    }
+  }, []);
+
+  const checkSubscriptionStatus = async () => {
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      
+      setState(prev => ({
+        ...prev,
+        isSubscribed: !!subscription,
+      }));
+    } catch (error) {
+      console.error("Error checking subscription status:", error);
+    }
+  };
+
+  const requestPermission = async (): Promise<boolean> => {
+    if (!state.isSupported) {
       toast({
-        title: "Notifications enabled!",
-        description: "You'll now receive alerts for nearby offers",
-      });
-      return true;
-    } else {
-      toast({
-        title: "Notifications blocked",
-        description: "Enable notifications in browser settings to get alerts",
+        title: "Notifications Not Supported",
+        description: "Your browser doesn't support push notifications",
         variant: "destructive",
       });
       return false;
     }
-  }, [toast]);
 
-  const showNotification = useCallback((data: Omit<NotificationData, 'id' | 'timestamp' | 'isRead'>) => {
-    const notification: NotificationData = {
-      ...data,
-      id: `notif_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-      timestamp: new Date(),
-      isRead: false,
-    };
+    try {
+      const permission = await Notification.requestPermission();
+      
+      setState(prev => ({
+        ...prev,
+        permission,
+      }));
 
-    // Add to local notifications
-    setNotifications(prev => [notification, ...prev]);
-
-    // Show browser notification if permission granted
-    if (Notification.permission === 'granted') {
-      const browserNotification = new Notification(data.title, {
-        body: data.message,
-        icon: '/favicon.ico',
-        badge: '/favicon.ico',
-        tag: data.type,
-        requireInteraction: data.type === 'location_alert',
-        data: {
-          offerId: data.offerId,
-          merchantId: data.merchantId,
-          distance: data.distance,
-        }
+      if (permission === "granted") {
+        toast({
+          title: "Notifications Enabled!",
+          description: "You'll receive location-based offer alerts",
+        });
+        return true;
+      } else if (permission === "denied") {
+        toast({
+          title: "Notifications Blocked",
+          description: "Enable notifications in browser settings to receive offer alerts",
+          variant: "destructive",
+        });
+      }
+      
+      return false;
+    } catch (error) {
+      console.error("Error requesting notification permission:", error);
+      toast({
+        title: "Permission Error",
+        description: "Failed to request notification permission",
+        variant: "destructive",
       });
+      return false;
+    }
+  };
 
-      browserNotification.onclick = () => {
-        window.focus();
-        if (data.offerId) {
-          // Navigate to offer details
-          window.location.href = `/offers/${data.offerId}`;
-        }
-        browserNotification.close();
+  const showNotification = async (options: PushNotificationOptions): Promise<void> => {
+    if (state.permission !== "granted") {
+      // Fallback to toast notification
+      toast({
+        title: options.title,
+        description: options.body,
+      });
+      return;
+    }
+
+    try {
+      const notificationOptions: NotificationOptions = {
+        body: options.body,
+        icon: options.icon || "/icon-192x192.png",
+        badge: options.badge || "/badge-72x72.png",
+        tag: options.tag || "badaoffer-notification",
+        data: options.data,
+        requireInteraction: options.requireInteraction || false,
+        actions: options.actions || [],
       };
 
-      // Auto close after 10 seconds for non-location alerts
-      if (data.type !== 'location_alert') {
-        setTimeout(() => {
-          browserNotification.close();
-        }, 10000);
+      // Use service worker if available, otherwise use direct notification
+      if ("serviceWorker" in navigator) {
+        const registration = await navigator.serviceWorker.ready;
+        await registration.showNotification(options.title, notificationOptions);
+      } else {
+        new Notification(options.title, notificationOptions);
       }
+    } catch (error) {
+      console.error("Error showing notification:", error);
+      // Fallback to toast
+      toast({
+        title: options.title,
+        description: options.body,
+      });
+    }
+  };
+
+  const subscribeToNotifications = async (userId: string): Promise<boolean> => {
+    if (!state.isSupported || state.permission !== "granted") {
+      return false;
     }
 
-    // Show toast notification as backup
-    toast({
-      title: data.title,
-      description: data.message,
-      duration: data.type === 'location_alert' ? 8000 : 5000,
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      
+      // Generate VAPID key for push subscription
+      const vapidPublicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY || 
+        "BEl62iUYgUivxIkv69yViEuiBIa40HnvfzMrNklhHR6r1I_O8N88iFLJB2VNkJKW_N3MYVrHSRE2LtjHPG6fWZY";
+      
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(vapidPublicKey),
+      });
+
+      // Send subscription to server
+      const response = await fetch("/api/notifications/subscribe", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${localStorage.getItem("badaoffer_token")}`,
+        },
+        body: JSON.stringify({
+          userId,
+          subscription,
+          endpoint: subscription.endpoint,
+          keys: {
+            p256dh: subscription.getKey("p256dh"),
+            auth: subscription.getKey("auth"),
+          },
+        }),
+      });
+
+      if (response.ok) {
+        setState(prev => ({ ...prev, isSubscribed: true }));
+        toast({
+          title: "Push Notifications Enabled!",
+          description: "You'll receive real-time offer alerts",
+        });
+        return true;
+      }
+      
+      return false;
+    } catch (error) {
+      console.error("Error subscribing to notifications:", error);
+      toast({
+        title: "Subscription Failed",
+        description: "Failed to enable push notifications",
+        variant: "destructive",
+      });
+      return false;
+    }
+  };
+
+  const unsubscribeFromNotifications = async (): Promise<void> => {
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      
+      if (subscription) {
+        await subscription.unsubscribe();
+        setState(prev => ({ ...prev, isSubscribed: false }));
+        
+        toast({
+          title: "Notifications Disabled",
+          description: "You won't receive push notifications anymore",
+        });
+      }
+    } catch (error) {
+      console.error("Error unsubscribing from notifications:", error);
+    }
+  };
+
+  // Demo notification for testing
+  const showDemoNotification = () => {
+    showNotification({
+      title: "🎯 Nearby Offer Alert!",
+      body: "Get 20% off at McDonald's - Only 150m away!",
+      tag: "demo-location-alert",
+      requireInteraction: true,
+      data: {
+        type: "location_alert",
+        offerId: "demo-offer-123",
+        distance: 150,
+      },
+      actions: [
+        {
+          action: "view",
+          title: "View Offer",
+          icon: "/icon-view.png",
+        },
+        {
+          action: "dismiss",
+          title: "Dismiss",
+          icon: "/icon-dismiss.png",
+        },
+      ],
     });
-  }, [toast]);
-
-  const markAsRead = useCallback((id: string) => {
-    setNotifications(prev => 
-      prev.map(notif => 
-        notif.id === id ? { ...notif, isRead: true } : notif
-      )
-    );
-  }, []);
-
-  const markAllAsRead = useCallback(() => {
-    setNotifications(prev => 
-      prev.map(notif => ({ ...notif, isRead: true }))
-    );
-  }, []);
-
-  const clearNotifications = useCallback(() => {
-    setNotifications([]);
-  }, []);
-
-  const unreadCount = notifications.filter(n => !n.isRead).length;
-
-  // Auto-request permission on first visit if not already set
-  useEffect(() => {
-    if (permissionStatus === 'default') {
-      // Delay request to avoid immediate prompt
-      const timer = setTimeout(() => {
-        requestPermission();
-      }, 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [permissionStatus, requestPermission]);
+  };
 
   return {
-    notifications,
-    unreadCount,
+    ...state,
     requestPermission,
     showNotification,
-    markAsRead,
-    markAllAsRead,
-    clearNotifications,
-    permissionStatus,
+    subscribeToNotifications,
+    unsubscribeFromNotifications,
+    showDemoNotification,
   };
+}
+
+// Helper function to convert VAPID key
+function urlBase64ToUint8Array(base64String: string): Uint8Array {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  
+  return outputArray;
 }
