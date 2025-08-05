@@ -1,6 +1,7 @@
-import { Bell, User, Search, Percent, Settings } from "lucide-react";
+import { User, Search, Percent, Settings } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Link } from "wouter";
+import NotificationBell from "@/components/notification-bell";
 
 interface HeaderProps {
   searchQuery?: string;
@@ -19,7 +20,7 @@ export default function Header({ searchQuery = "", onSearchChange, title }: Head
           <h1 className="text-xl font-bold">{title || "BADAoffer"}</h1>
         </div>
         <div className="flex items-center space-x-4">
-          <Bell className="text-lg cursor-pointer" />
+          <NotificationBell />
           <Link href="/admin">
             <Settings className="text-lg cursor-pointer hover:text-white/80" />
           </Link>

@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { useToast } from '@/hooks/use-toast';
+import { notificationService } from '@/services/notification-service';
 
 interface LocationState {
   latitude: number | null;
@@ -7,6 +9,7 @@ interface LocationState {
   error: string | null;
   loading: boolean;
   timestamp: number | null;
+  permissionDenied: boolean;
 }
 
 interface GeolocationOptions {
@@ -14,6 +17,8 @@ interface GeolocationOptions {
   timeout?: number;
   maximumAge?: number;
   watch?: boolean;
+  enableLocationAlerts?: boolean;
+  userId?: string;
 }
 
 export function useGeolocation(options: GeolocationOptions = {}) {
@@ -24,6 +29,7 @@ export function useGeolocation(options: GeolocationOptions = {}) {
     error: null,
     loading: true,
     timestamp: null,
+    permissionDenied: false,
   });
 
   const {
@@ -31,7 +37,11 @@ export function useGeolocation(options: GeolocationOptions = {}) {
     timeout = 10000,
     maximumAge = 60000,
     watch = false,
+    enableLocationAlerts = true,
+    userId = 'demo_user_1',
   } = options;
+
+  const { toast } = useToast();
 
   useEffect(() => {
     if (!navigator.geolocation) {
@@ -43,7 +53,7 @@ export function useGeolocation(options: GeolocationOptions = {}) {
       return;
     }
 
-    const handleSuccess = (position: GeolocationPosition) => {
+    const handleSuccess = async (position: GeolocationPosition) => {
       setLocation({
         latitude: position.coords.latitude,
         longitude: position.coords.longitude,
@@ -51,15 +61,36 @@ export function useGeolocation(options: GeolocationOptions = {}) {
         error: null,
         loading: false,
         timestamp: position.timestamp,
+        permissionDenied: false,
       });
+
+      // Check for location-based offers when position updates
+      if (enableLocationAlerts && userId) {
+        try {
+          await notificationService.checkLocationOffers(
+            userId,
+            position.coords.latitude,
+            position.coords.longitude
+          );
+        } catch (error) {
+          console.error('Failed to check location offers:', error);
+        }
+      }
     };
 
     const handleError = (error: GeolocationPositionError) => {
       let errorMessage = 'Unknown geolocation error';
+      let permissionDenied = false;
       
       switch (error.code) {
         case error.PERMISSION_DENIED:
           errorMessage = 'Location access denied by user';
+          permissionDenied = true;
+          toast({
+            title: "Location Access Needed",
+            description: "Please enable location access to get nearby offers and real-time alerts",
+            variant: "destructive",
+          });
           break;
         case error.POSITION_UNAVAILABLE:
           errorMessage = 'Location information unavailable';
@@ -73,6 +104,7 @@ export function useGeolocation(options: GeolocationOptions = {}) {
         ...prev,
         error: errorMessage,
         loading: false,
+        permissionDenied,
       }));
     };
 
@@ -103,13 +135,13 @@ export function useGeolocation(options: GeolocationOptions = {}) {
         navigator.geolocation.clearWatch(watchId);
       }
     };
-  }, [enableHighAccuracy, timeout, maximumAge, watch]);
+  }, [enableHighAccuracy, timeout, maximumAge, watch, enableLocationAlerts, userId, toast]);
 
   const refreshLocation = () => {
     setLocation(prev => ({ ...prev, loading: true, error: null }));
     
     navigator.geolocation.getCurrentPosition(
-      (position) => {
+      async (position) => {
         setLocation({
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
@@ -117,7 +149,21 @@ export function useGeolocation(options: GeolocationOptions = {}) {
           error: null,
           loading: false,
           timestamp: position.timestamp,
+          permissionDenied: false,
         });
+
+        // Check for offers immediately after manual refresh
+        if (enableLocationAlerts && userId) {
+          try {
+            await notificationService.checkLocationOffers(
+              userId,
+              position.coords.latitude,
+              position.coords.longitude
+            );
+          } catch (error) {
+            console.error('Failed to check location offers:', error);
+          }
+        }
       },
       (error) => {
         let errorMessage = 'Unknown geolocation error';
@@ -138,6 +184,7 @@ export function useGeolocation(options: GeolocationOptions = {}) {
           ...prev,
           error: errorMessage,
           loading: false,
+          permissionDenied,
         }));
       },
       {
