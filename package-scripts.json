@@ -1,0 +1,9 @@
+{
+  "scripts": {
+    "build": "vite build",
+    "start": "NODE_ENV=production tsx server/index.ts",
+    "deploy:prepare": "npm run build && npm run db:push",
+    "deploy:seed": "npx tsx server/seed.ts",
+    "production": "npm run build && npm start"
+  }
+}
