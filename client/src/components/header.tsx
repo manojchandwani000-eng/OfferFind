@@ -1,7 +1,8 @@
-import { User, Search, Percent, Settings } from "lucide-react";
+import { User, Search, Settings } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Link } from "wouter";
 import NotificationBell from "@/components/notification-bell";
+import Logo from "@/components/logo";
 
 interface HeaderProps {
   searchQuery?: string;
@@ -13,19 +14,19 @@ export default function Header({ searchQuery = "", onSearchChange, title }: Head
   return (
     <header className="bg-[hsl(var(--trust-blue))] text-white p-4 shadow-lg">
       <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center space-x-3">
-          <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center">
-            <Percent className="text-[hsl(var(--trust-blue))] text-sm" />
-          </div>
-          <h1 className="text-xl font-bold">{title || "BADAoffer"}</h1>
+        <Logo size="md" showText={true} />
+        <div className="flex-1 text-center">
+          {title && title !== "BADAoffer" && (
+            <h2 className="text-lg font-semibold text-white/90">{title}</h2>
+          )}
         </div>
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-3">
           <NotificationBell />
           <Link href="/admin">
-            <Settings className="text-lg cursor-pointer hover:text-white/80" />
+            <Settings className="w-5 h-5 cursor-pointer hover:text-white/80" />
           </Link>
           <Link href="/login">
-            <User className="text-lg cursor-pointer hover:text-white/80" />
+            <User className="w-5 h-5 cursor-pointer hover:text-white/80" />
           </Link>
         </div>
       </div>

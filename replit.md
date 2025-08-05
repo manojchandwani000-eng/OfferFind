@@ -50,6 +50,27 @@ Core Features: Auto-indexing crawler, GPS-based notifications, merchant integrat
 
 # Recent Major Updates (January 2025)
 
+## Push Notification System (August 2025)
+- **Browser Notifications**: Complete permission management and native notification support
+- **Smart Notification Bell**: Header notification center with unread count and categorized alerts
+- **Real-time Location Alerts**: Domino's-style push notifications when approaching merchants
+- **Notification Types**: New offers, location alerts, price drops, merchant updates
+- **Intelligent Throttling**: 2-minute intervals and 100m movement thresholds to prevent spam
+- **Toast Backup**: Fallback notification system for blocked browser notifications
+- **Demo Mode**: Periodic offer simulation for testing and demonstration
+
+## Merchant Authentication System
+- **Complete Login/Signup**: Full merchant registration with business validation
+- **User Authentication**: Customer login system with card management
+- **Merchant Dashboard**: Professional interface with Overview, Offers, Locations, Analytics tabs
+- **Real-time Controls**: Offer activation/deactivation and location management
+- **Performance Analytics**: User tracking and engagement metrics for merchants
+
+## Brand Identity Enhancement
+- **BADAoffer Logo**: Professional gradient logo with percent icon and "Smart Offers" tagline
+- **Header Redesigned**: Centered logo with balanced navigation and notification system
+- **Visual Consistency**: Cohesive branding across all components and pages
+
 ## Location-Based Notification System
 - **Real-time Geolocation**: HTML5 Geolocation API with position watching
 - **Smart Notifications**: Domino's-style location alerts when users approach merchants
@@ -69,6 +90,8 @@ Core Features: Auto-indexing crawler, GPS-based notifications, merchant integrat
 - **Admin Dashboard**: Complete offer review and approval system
 
 ## API Expansion
+- **Authentication Routes**: User, merchant, and admin login/signup endpoints
+- **Merchant Management**: `/api/merchant/offers`, `/api/merchant/locations` with real-time controls
 - **Location Services**: `/api/nearby-offers`, `/api/nearby-merchants`
 - **Notification Engine**: `/api/check-location-offers` for real-time matching
 - **User Management**: User creation, card management, notification handling
