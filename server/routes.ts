@@ -332,6 +332,220 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Authentication Routes
+  // User Authentication
+  app.post("/api/auth/user/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      if (email && password.length >= 6) {
+        res.json({ 
+          success: true, 
+          token: "mock-user-jwt-token",
+          user: { id: "user_1", email, role: "user", name: "Demo User" }
+        });
+      } else {
+        res.status(401).json({ 
+          success: false, 
+          message: "Invalid credentials" 
+        });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Authentication failed" });
+    }
+  });
+
+  app.post("/api/auth/user/signup", async (req, res) => {
+    try {
+      const { name, email, phone, password } = req.body;
+      
+      if (name && email && phone && password.length >= 6) {
+        res.json({ 
+          success: true, 
+          message: "User account created successfully",
+          user: { id: "user_new", email, name }
+        });
+      } else {
+        res.status(400).json({ 
+          success: false, 
+          message: "Invalid user data" 
+        });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Registration failed" });
+    }
+  });
+
+  // Merchant Authentication  
+  app.post("/api/auth/merchant/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      if (email === "merchant@pizzapalace.com" && password === "merchant123") {
+        res.json({ 
+          success: true, 
+          token: "mock-merchant-jwt-token",
+          merchant: { 
+            id: "merchant_1", 
+            email, 
+            businessName: "Pizza Palace",
+            role: "merchant" 
+          }
+        });
+      } else if (email && password.length >= 6) {
+        res.json({ 
+          success: true, 
+          token: "mock-merchant-jwt-token",
+          merchant: { 
+            id: "merchant_demo", 
+            email, 
+            businessName: "Demo Business",
+            role: "merchant" 
+          }
+        });
+      } else {
+        res.status(401).json({ 
+          success: false, 
+          message: "Invalid credentials" 
+        });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Authentication failed" });
+    }
+  });
+
+  app.post("/api/auth/merchant/signup", async (req, res) => {
+    try {
+      const { businessName, ownerName, email, phone, category, address, city, state, pincode, password } = req.body;
+      
+      if (businessName && ownerName && email && phone && password.length >= 6) {
+        res.json({ 
+          success: true, 
+          message: "Merchant account created successfully. Check email for verification.",
+          merchant: { id: "merchant_new", email, businessName }
+        });
+      } else {
+        res.status(400).json({ 
+          success: false, 
+          message: "Invalid merchant data" 
+        });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Registration failed" });
+    }
+  });
+
+  // Merchant Dashboard Routes
+  app.get("/api/merchant/offers", async (req, res) => {
+    try {
+      // Mock merchant offers
+      const offers = [
+        {
+          id: "1",
+          title: "20% OFF Pizza Combo",
+          description: "Get 20% off on any large pizza combo with HDFC Credit Card",
+          discountValue: "20% OFF",
+          validUntil: "2025-02-28",
+          isActive: true,
+          views: 156,
+          redemptions: 12,
+        },
+        {
+          id: "2", 
+          title: "Buy 1 Get 1 Margherita",
+          description: "Buy one Margherita pizza and get another free",
+          discountValue: "Buy 1 Get 1",
+          validUntil: "2025-01-31",
+          isActive: true,
+          views: 234,
+          redemptions: 18,
+        },
+        {
+          id: "3",
+          title: "Free Delivery on Orders Above ₹500",
+          description: "No delivery charges on orders above ₹500",
+          discountValue: "Free Delivery",
+          validUntil: "2025-03-15",
+          isActive: false,
+          views: 89,
+          redemptions: 5,
+        },
+      ];
+      res.json(offers);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch merchant offers" });
+    }
+  });
+
+  app.get("/api/merchant/locations", async (req, res) => {
+    try {
+      // Mock merchant locations
+      const locations = [
+        {
+          id: "1",
+          name: "Pizza Palace Bandra",
+          address: "Shop 15, Linking Road, Bandra West, Mumbai",
+          city: "Mumbai",
+          isActive: true,
+          nearbyUsers: 23,
+        },
+        {
+          id: "2",
+          name: "Pizza Palace Andheri", 
+          address: "Chakala Industrial Estate, Andheri East, Mumbai",
+          city: "Mumbai",
+          isActive: true,
+          nearbyUsers: 18,
+        },
+        {
+          id: "3",
+          name: "Pizza Palace Lower Parel",
+          address: "Phoenix Mills, Lower Parel, Mumbai",
+          city: "Mumbai",
+          isActive: false,
+          nearbyUsers: 31,
+        },
+      ];
+      res.json(locations);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch merchant locations" });
+    }
+  });
+
+  app.patch("/api/merchant/offers/:offerId/toggle", async (req, res) => {
+    try {
+      const { offerId } = req.params;
+      const { isActive } = req.body;
+      
+      // Mock toggle offer status
+      res.json({ 
+        success: true,
+        message: `Offer ${isActive ? 'activated' : 'deactivated'} successfully`,
+        offerId,
+        isActive
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update offer status" });
+    }
+  });
+
+  app.patch("/api/merchant/locations/:locationId/toggle", async (req, res) => {
+    try {
+      const { locationId } = req.params;
+      const { isActive } = req.body;
+      
+      // Mock toggle location status
+      res.json({ 
+        success: true,
+        message: `Location ${isActive ? 'activated' : 'deactivated'} successfully`,
+        locationId,
+        isActive
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update location status" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

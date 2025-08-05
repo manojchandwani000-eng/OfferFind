@@ -23,7 +23,9 @@ export default function Header({ searchQuery = "", onSearchChange, title }: Head
           <Link href="/admin">
             <Settings className="text-lg cursor-pointer hover:text-white/80" />
           </Link>
-          <User className="text-lg cursor-pointer" />
+          <Link href="/login">
+            <User className="text-lg cursor-pointer hover:text-white/80" />
+          </Link>
         </div>
       </div>
       
