@@ -1,7 +1,7 @@
 import { User, Search, Settings } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Link } from "wouter";
-import NotificationBell from "@/components/notification-bell";
+import { NotificationCenter } from "./NotificationCenter";
 import Logo from "@/components/logo";
 
 interface HeaderProps {
@@ -21,7 +21,7 @@ export default function Header({ searchQuery = "", onSearchChange, title }: Head
           )}
         </div>
         <div className="flex items-center space-x-3">
-          <NotificationBell />
+          <NotificationCenter />
           <Link href="/admin">
             <Settings className="w-5 h-5 cursor-pointer hover:text-white/80" />
           </Link>

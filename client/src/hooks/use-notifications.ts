@@ -15,7 +15,11 @@ interface PushNotificationOptions {
   tag?: string;
   data?: any;
   requireInteraction?: boolean;
-  actions?: NotificationAction[];
+  actions?: Array<{
+    action: string;
+    title: string;
+    icon?: string;
+  }>;
 }
 
 export function useNotifications() {
@@ -118,7 +122,6 @@ export function useNotifications() {
         tag: options.tag || "badaoffer-notification",
         data: options.data,
         requireInteraction: options.requireInteraction || false,
-        actions: options.actions || [],
       };
 
       // Use service worker if available, otherwise use direct notification

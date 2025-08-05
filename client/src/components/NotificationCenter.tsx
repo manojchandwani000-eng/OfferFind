@@ -106,21 +106,22 @@ export function NotificationCenter() {
   };
 
   const markAsRead = (notificationId: string) => {
-    setNotifications(prev => prev.map(n => 
+    setNotifications(prev => (prev || []).map(n => 
       n.id === notificationId ? { ...n, isRead: true } : n
     ));
     setUnreadCount(prev => Math.max(0, prev - 1));
   };
 
   const markAllAsRead = () => {
-    setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
+    setNotifications(prev => (prev || []).map(n => ({ ...n, isRead: true })));
     setUnreadCount(0);
   };
 
   const deleteNotification = (notificationId: string) => {
     setNotifications(prev => {
-      const notification = prev.find(n => n.id === notificationId);
-      const newNotifications = prev.filter(n => n.id !== notificationId);
+      const safePrev = prev || [];
+      const notification = safePrev.find(n => n.id === notificationId);
+      const newNotifications = safePrev.filter(n => n.id !== notificationId);
       
       if (notification && !notification.isRead) {
         setUnreadCount(count => Math.max(0, count - 1));
