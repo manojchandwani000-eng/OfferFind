@@ -2,6 +2,9 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertBookmarkSchema, insertUserSchema, insertUserCardSchema, insertNotificationSchema } from "@shared/schema";
+import { authenticateToken, requireAdmin, requireMerchant, AuthRequest } from "./auth";
+import authRoutes from "./auth-routes";
+import { crawlAndUpdateOffers } from "../crawler/run_crawler";
 import multer from "multer";
 import fs from "fs/promises";
 import path from "path";
@@ -9,6 +12,8 @@ import path from "path";
 const upload = multer({ dest: "uploads/" });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Authentication routes
+  app.use("/api/auth", authRoutes);
   // Categories
   app.get("/api/categories", async (req, res) => {
     try {

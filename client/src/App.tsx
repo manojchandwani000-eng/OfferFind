@@ -15,6 +15,8 @@ import Admin from "@/pages/admin";
 import MerchantLogin from "@/pages/merchant-login";
 import MerchantDashboard from "@/pages/merchant-dashboard";
 import CardManagement from "@/pages/card-management";
+import Login from "@/pages/login";
+import Signup from "@/pages/signup";
 
 function Router() {
   return (
@@ -27,6 +29,8 @@ function Router() {
       <Route path="/login" component={MerchantLogin} />
       <Route path="/merchant-dashboard" component={MerchantDashboard} />
       <Route path="/cards" component={CardManagement} />
+      <Route path="/login" component={Login} />
+      <Route path="/signup" component={Signup} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, boolean, timestamp, decimal } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, boolean, timestamp, decimal, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -38,7 +38,12 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
   userType: text("user_type").notNull().default("customer"), // customer, merchant, admin
   isVerified: boolean("is_verified").default(false),
+  location: text("location"),
+  preferences: jsonb("preferences"),
+  notificationPreferences: jsonb("notification_preferences").default('{"location": true, "offers": true, "marketing": false}'),
+  lastLogin: timestamp("last_login"),
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 // User bank cards for offer matching
