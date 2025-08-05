@@ -48,7 +48,38 @@ Core Features: Auto-indexing crawler, GPS-based notifications, merchant integrat
 - **Error Handling**: Toast notifications for user feedback, graceful location fallbacks
 - **Notification System**: Automatic alerts when users approach participating merchants
 
-# Recent Major Updates (January 2025)
+# Recent Major Updates (August 2025)
+
+## Complete Authentication System (August 2025)
+- **JWT Authentication**: Secure login/signup with bcrypt password hashing and 7-day token expiration
+- **User Registration**: Complete signup flow with customer/merchant role selection
+- **Profile Management**: User preferences, location settings, notification controls
+- **Password Security**: Bcrypt hashing with 12 salt rounds, secure password reset flow
+- **Session Management**: JWT token storage with automatic expiration handling
+- **Form Validation**: Comprehensive Zod validation for all authentication forms
+
+## Real Data Integration & Web Crawler (August 2025)
+- **Bank Offer Crawler**: Python-based ethical scraping for HDFC, ICICI, SBI, Axis Bank
+- **Robots.txt Compliance**: Automatic permission checking before crawling
+- **Live Data Extraction**: Real bank offers with discount parsing and validation
+- **Admin Integration**: `/api/admin/crawl-offers` endpoint for manual trigger
+- **Data Processing**: Automatic offer formatting and database integration
+- **Crawler Management**: Node.js wrapper for Python crawler execution
+
+## Advanced Notification System (August 2025)  
+- **Firebase Integration**: Push notifications with FCM token management
+- **OneSignal Support**: Dual notification provider for reliability
+- **Location Monitoring**: Background service checking user proximity to merchants
+- **Smart Throttling**: 2-minute intervals with distance-based triggers
+- **Notification Types**: Location alerts, new offers, expiring deals, price drops
+- **Real-time Processing**: Automatic offer matching based on user's saved cards
+
+## Enhanced Database Architecture (August 2025)
+- **User Preferences**: JSONB storage for notification settings and location data
+- **Notification History**: Complete tracking of sent notifications and user interactions  
+- **Crawled Offer Tracking**: Source URL, crawl timestamps, approval status
+- **Location-based Indexing**: Geospatial data for merchant proximity calculations
+- **Authentication Tables**: Secure user management with role-based permissions
 
 ## Push Notification System (August 2025)
 - **Browser Notifications**: Complete permission management and native notification support
