@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Home, Building2, MapPin, Bookmark } from "lucide-react";
+import { Home, Building2, MapPin, CreditCard } from "lucide-react";
 
 interface BottomNavigationProps {
   currentTab: string;
@@ -28,10 +28,10 @@ export default function BottomNavigation({ currentTab }: BottomNavigationProps) 
       path: "/nearby",
     },
     {
-      id: "saved",
-      label: "Saved",
-      icon: Bookmark,
-      path: "/saved",
+      id: "cards",
+      label: "My Cards",
+      icon: CreditCard,
+      path: "/cards",
     },
   ];
 

@@ -300,6 +300,107 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.delete("/api/users/:userId/cards/:cardId", async (req, res) => {
+    try {
+      const success = await storage.removeUserCard(req.params.cardId);
+      if (success) {
+        res.json({ message: "Card removed successfully" });
+      } else {
+        res.status(404).json({ message: "Card not found" });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Failed to remove card" });
+    }
+  });
+
+  // Real-time offer matching for personalized bank offers
+  app.post("/api/users/:userId/matched-offers", async (req, res) => {
+    try {
+      const { latitude, longitude, merchantId, offerId } = req.body;
+      const userId = req.params.userId;
+      
+      // Get user's cards for personalized matching
+      const userCards = await storage.getUserCards(userId);
+      
+      let relevantOffers = [];
+      
+      if (offerId) {
+        // Check specific offer for user's cards
+        const offer = await storage.getOfferById(offerId);
+        if (offer) {
+          const matchingCards = userCards.filter(card => 
+            card.bankId === offer.bankId && 
+            (offer.cardType === card.cardType || offer.cardType === "UPI")
+          );
+          
+          if (matchingCards.length > 0) {
+            relevantOffers.push({
+              offer,
+              matchingCards,
+              compatibility: "perfect"
+            });
+          }
+        }
+      } else if (latitude && longitude) {
+        // Location-based matching
+        const nearbyOffers = await storage.getNearbyOffers(
+          parseFloat(latitude), parseFloat(longitude), 5
+        );
+        
+        for (const offer of nearbyOffers) {
+          const matchingCards = userCards.filter(card => 
+            card.bankId === offer.bankId && 
+            (offer.cardType === card.cardType || offer.cardType === "UPI")
+          );
+          
+          if (matchingCards.length > 0) {
+            relevantOffers.push({
+              offer,
+              matchingCards,
+              distance: offer.distance,
+              compatibility: matchingCards.some(c => c.cardType === offer.cardType) ? "perfect" : "compatible"
+            });
+          }
+        }
+      } else {
+        // Get all relevant offers for user's cards
+        const allOffers = await storage.getOffers();
+        
+        for (const offer of allOffers) {
+          const matchingCards = userCards.filter(card => 
+            card.bankId === offer.bankId && 
+            (offer.cardType === card.cardType || offer.cardType === "UPI")
+          );
+          
+          if (matchingCards.length > 0) {
+            relevantOffers.push({
+              offer,
+              matchingCards,
+              compatibility: matchingCards.some(c => c.cardType === offer.cardType) ? "perfect" : "compatible"
+            });
+          }
+        }
+      }
+      
+      // Sort by compatibility and featured status
+      relevantOffers.sort((a, b) => {
+        if (a.compatibility === "perfect" && b.compatibility !== "perfect") return -1;
+        if (b.compatibility === "perfect" && a.compatibility !== "perfect") return 1;
+        if (a.offer.isFeatured && !b.offer.isFeatured) return -1;
+        if (b.offer.isFeatured && !a.offer.isFeatured) return 1;
+        return 0;
+      });
+      
+      res.json({
+        matched_offers: relevantOffers,
+        user_cards_count: userCards.length,
+        total_matches: relevantOffers.length
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to match offers" });
+    }
+  });
+
   // Notification routes
   app.get("/api/users/:userId/notifications", async (req, res) => {
     try {

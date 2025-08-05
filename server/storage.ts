@@ -97,6 +97,333 @@ export interface IStorage {
   }>;
 }
 
+import { db } from "./db";
+import { eq, sql, and, desc } from "drizzle-orm";
+import { 
+  categories, banks, offers, bannerOffers, bookmarks, users, userCards, 
+  merchants, merchantLocations, notifications 
+} from "@shared/schema";
+
+export class DatabaseStorage implements IStorage {
+  // Utility function to calculate distance between two coordinates (Haversine formula)
+  private calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
+    const R = 6371; // Earth's radius in kilometers
+    const dLat = (lat2 - lat1) * (Math.PI / 180);
+    const dLon = (lon2 - lon1) * (Math.PI / 180);
+    
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * (Math.PI / 180)) *
+        Math.cos(lat2 * (Math.PI / 180)) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+    
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c; // Distance in kilometers
+  }
+
+  async getCategories(): Promise<Category[]> {
+    return await db.select().from(categories);
+  }
+
+  async getCategoryById(id: string): Promise<Category | undefined> {
+    const [category] = await db.select().from(categories).where(eq(categories.id, id));
+    return category;
+  }
+
+  async getBanks(): Promise<Bank[]> {
+    return await db.select().from(banks);
+  }
+
+  async getBankById(id: string): Promise<Bank | undefined> {
+    const [bank] = await db.select().from(banks).where(eq(banks.id, id));
+    return bank;
+  }
+
+  async getOffers(filters?: { categoryId?: string; bankId?: string; search?: string }): Promise<Offer[]> {
+    let query = db.select().from(offers).where(eq(offers.status, "active"));
+    
+    if (filters?.categoryId) {
+      query = query.where(eq(offers.categoryId, filters.categoryId));
+    }
+    if (filters?.bankId) {
+      query = query.where(eq(offers.bankId, filters.bankId));
+    }
+    
+    const result = await query;
+    
+    if (filters?.search) {
+      return result.filter(offer => 
+        offer.title.toLowerCase().includes(filters.search!.toLowerCase()) ||
+        offer.description.toLowerCase().includes(filters.search!.toLowerCase())
+      );
+    }
+    
+    return result;
+  }
+
+  async getOfferById(id: string): Promise<Offer | undefined> {
+    const [offer] = await db.select().from(offers).where(eq(offers.id, id));
+    return offer;
+  }
+
+  async getTrendingOffers(): Promise<Offer[]> {
+    return await db.select().from(offers)
+      .where(and(eq(offers.isTrending, true), eq(offers.status, "active")));
+  }
+
+  async getFeaturedOffers(): Promise<Offer[]> {
+    return await db.select().from(offers)
+      .where(and(eq(offers.isFeatured, true), eq(offers.status, "active")));
+  }
+
+  async getNearbyOffers(latitude: number, longitude: number, radiusKm = 5): Promise<Array<Offer & { distance: number; merchantLocation?: MerchantLocation }>> {
+    const locationBasedOffers = await db.select({
+      offer: offers,
+      merchant: merchants,
+      location: merchantLocations
+    })
+    .from(offers)
+    .innerJoin(merchants, eq(offers.merchantId, merchants.id))
+    .innerJoin(merchantLocations, eq(merchants.id, merchantLocations.merchantId))
+    .where(and(
+      eq(offers.isLocationBased, true),
+      eq(offers.status, "active")
+    ));
+
+    const nearbyOffers = locationBasedOffers
+      .map(({ offer, location }) => {
+        const distance = this.calculateDistance(
+          latitude, longitude,
+          parseFloat(location.latitude), parseFloat(location.longitude)
+        );
+        return distance <= radiusKm ? { ...offer, distance, merchantLocation: location } : null;
+      })
+      .filter(Boolean) as Array<Offer & { distance: number; merchantLocation: MerchantLocation }>;
+
+    return nearbyOffers.sort((a, b) => a.distance - b.distance);
+  }
+
+  async getBannerOffers(): Promise<BannerOffer[]> {
+    return await db.select().from(bannerOffers);
+  }
+
+  async getBookmarks(userId = "default_user"): Promise<Bookmark[]> {
+    return await db.select().from(bookmarks).where(eq(bookmarks.userId, userId));
+  }
+
+  async addBookmark(bookmark: InsertBookmark): Promise<Bookmark> {
+    const [newBookmark] = await db.insert(bookmarks).values(bookmark).returning();
+    return newBookmark;
+  }
+
+  async removeBookmark(offerId: string, userId = "default_user"): Promise<boolean> {
+    const result = await db.delete(bookmarks)
+      .where(and(eq(bookmarks.offerId, offerId), eq(bookmarks.userId, userId)));
+    return result.rowCount > 0;
+  }
+
+  async isBookmarked(offerId: string, userId = "default_user"): Promise<boolean> {
+    const [bookmark] = await db.select().from(bookmarks)
+      .where(and(eq(bookmarks.offerId, offerId), eq(bookmarks.userId, userId)));
+    return !!bookmark;
+  }
+
+  async createUser(user: InsertUser): Promise<User> {
+    const [newUser] = await db.insert(users).values(user).returning();
+    return newUser;
+  }
+
+  async getUserById(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
+  async updateUser(id: string, userData: Partial<User>): Promise<User | undefined> {
+    const [updatedUser] = await db.update(users)
+      .set(userData)
+      .where(eq(users.id, id))
+      .returning();
+    return updatedUser;
+  }
+
+  async getUserCards(userId: string): Promise<UserCard[]> {
+    return await db.select().from(userCards)
+      .where(and(eq(userCards.userId, userId), eq(userCards.isActive, true)));
+  }
+
+  async addUserCard(card: InsertUserCard): Promise<UserCard> {
+    const [newCard] = await db.insert(userCards).values(card).returning();
+    return newCard;
+  }
+
+  async removeUserCard(cardId: string): Promise<boolean> {
+    const result = await db.update(userCards)
+      .set({ isActive: false })
+      .where(eq(userCards.id, cardId));
+    return result.rowCount > 0;
+  }
+
+  async getMerchants(): Promise<Merchant[]> {
+    return await db.select().from(merchants).where(eq(merchants.isActive, true));
+  }
+
+  async getMerchantById(id: string): Promise<Merchant | undefined> {
+    const [merchant] = await db.select().from(merchants).where(eq(merchants.id, id));
+    return merchant;
+  }
+
+  async createMerchant(merchant: InsertMerchant): Promise<Merchant> {
+    const [newMerchant] = await db.insert(merchants).values(merchant).returning();
+    return newMerchant;
+  }
+
+  async getMerchantLocations(merchantId?: string): Promise<MerchantLocation[]> {
+    let query = db.select().from(merchantLocations).where(eq(merchantLocations.isActive, true));
+    
+    if (merchantId) {
+      query = query.where(eq(merchantLocations.merchantId, merchantId));
+    }
+    
+    return await query;
+  }
+
+  async addMerchantLocation(location: InsertMerchantLocation): Promise<MerchantLocation> {
+    const [newLocation] = await db.insert(merchantLocations).values(location).returning();
+    return newLocation;
+  }
+
+  async getNearbyMerchantLocations(latitude: number, longitude: number, radiusKm = 5): Promise<Array<MerchantLocation & { distance: number }>> {
+    const locations = await db.select().from(merchantLocations)
+      .where(eq(merchantLocations.isActive, true));
+
+    const nearbyLocations = locations
+      .map(location => {
+        const distance = this.calculateDistance(
+          latitude, longitude,
+          parseFloat(location.latitude), parseFloat(location.longitude)
+        );
+        return distance <= radiusKm ? { ...location, distance } : null;
+      })
+      .filter(Boolean) as Array<MerchantLocation & { distance: number }>;
+
+    return nearbyLocations.sort((a, b) => a.distance - b.distance);
+  }
+
+  async getNotifications(userId: string): Promise<Notification[]> {
+    return await db.select().from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.triggeredAt));
+  }
+
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const [newNotification] = await db.insert(notifications).values(notification).returning();
+    return newNotification;
+  }
+
+  async markNotificationAsRead(notificationId: string): Promise<boolean> {
+    const result = await db.update(notifications)
+      .set({ isRead: true })
+      .where(eq(notifications.id, notificationId));
+    return result.rowCount > 0;
+  }
+
+  async markNotificationAsSent(notificationId: string): Promise<boolean> {
+    const result = await db.update(notifications)
+      .set({ isSent: true, sentAt: new Date() })
+      .where(eq(notifications.id, notificationId));
+    return result.rowCount > 0;
+  }
+
+  async getUnreadNotifications(userId: string): Promise<Notification[]> {
+    return await db.select().from(notifications)
+      .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)))
+      .orderBy(desc(notifications.triggeredAt));
+  }
+
+  async checkLocationBasedOffers(userId: string, latitude: number, longitude: number): Promise<Array<{
+    offer: Offer;
+    merchant: Merchant;
+    location: MerchantLocation;
+    distance: number;
+    matchingCards: UserCard[];
+  }>> {
+    // Get user's cards
+    const userCardsList = await this.getUserCards(userId);
+    
+    // Get location-based offers near user
+    const nearbyOffers = await this.getNearbyOffers(latitude, longitude, 1); // 1km radius for notifications
+    
+    const results = [];
+    
+    for (const offerWithLocation of nearbyOffers) {
+      const offer = offerWithLocation;
+      
+      if (!offer.merchantId) continue;
+      
+      const merchant = await this.getMerchantById(offer.merchantId);
+      if (!merchant) continue;
+      
+      // Check if user has matching cards for this offer
+      const matchingCards = userCardsList.filter(card => 
+        card.bankId === offer.bankId && 
+        card.cardType === offer.cardType
+      );
+      
+      if (matchingCards.length > 0) {
+        results.push({
+          offer,
+          merchant,
+          location: offer.merchantLocation!,
+          distance: offer.distance,
+          matchingCards
+        });
+      }
+    }
+    
+    return results;
+  }
+
+  async getCrawledOffers(): Promise<CrawledOffer[]> {
+    // This would be stored in a separate table in a real implementation
+    // For now, return empty array
+    return [];
+  }
+
+  async saveCrawledOffers(offers: CrawledOffer[]): Promise<void> {
+    // Implementation for saving crawled offers
+    console.log(`Saving ${offers.length} crawled offers`);
+  }
+
+  async updateCrawledOfferStatus(offerId: string, status: 'approved' | 'rejected'): Promise<void> {
+    // Implementation for updating crawled offer status
+    console.log(`Updating offer ${offerId} status to ${status}`);
+  }
+
+  async getAdminStats(): Promise<{
+    total_offers: number;
+    approved_offers: number;
+    pending_offers: number;
+    sources: Record<string, number>;
+  }> {
+    const totalOffers = await db.select({ count: sql<number>`count(*)` }).from(offers);
+    const activeOffers = await db.select({ count: sql<number>`count(*)` }).from(offers)
+      .where(eq(offers.status, "active"));
+    
+    return {
+      total_offers: totalOffers[0].count,
+      approved_offers: activeOffers[0].count,
+      pending_offers: 0,
+      sources: {}
+    };
+  }
+}
+
 export class MemStorage implements IStorage {
   private categories: Map<string, Category> = new Map();
   private banks: Map<string, Bank> = new Map();
@@ -779,4 +1106,4 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
